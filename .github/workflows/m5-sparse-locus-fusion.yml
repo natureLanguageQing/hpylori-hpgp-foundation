@@ -1,0 +1,65 @@
+name: M5 Sparse-Locus & Attention Fusion LOCO
+
+on:
+  workflow_dispatch:
+    inputs:
+      m4b_run_id:
+        description: "M4b GitHub Actions run ID containing perlocus_embeddings_554.npz"
+        required: false
+        default: "52536939784"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  m5-sparse-fusion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies (torch-cpu + matplotlib + gbdt)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[gbdt,dev]"
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+
+      - name: Download M4b per-locus ProkBERT embeddings artifact directly from GitHub Actions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p data/interim/m4b_artifact
+          gh run download "${{ inputs.m4b_run_id || '52536939784' }}" \
+            -n m4b-perlocus-554-report \
+            -D data/interim/m4b_artifact
+          ls -lh data/interim/m4b_artifact
+
+      - name: Prepare HP_ML tabular cohort on runner
+        run: |
+          python scripts/verify_and_fetch_metadata.py
+          python scripts/fetch_external_bundles.py
+          python scripts/prepare_external_cohorts.py
+
+      - name: Run M5 sparse-locus & attention fusion LOCO benchmark + finale figures
+        run: |
+          python scripts/m5_sparse_locus_fusion.py \
+            --embeddings-npz data/interim/m4b_artifact/perlocus_embeddings_554.npz \
+            --ranking-csv data/interim/m4b_artifact/perlocus_ranking.csv \
+            --n-bootstrap 300
+          cat outputs/m5_sparse_fusion/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload M5 sparse-fusion report and finale 300 DPI figures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m5-sparse-fusion-report
+          path: outputs/m5_sparse_fusion/
+          retention-days: 30
