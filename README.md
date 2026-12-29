@@ -7,6 +7,7 @@
 
 面向转化医学 AI 与微生物基因组学的开源研究与教学项目：**从 0.93 AUROC 的随机划分泡沫，到基于 `ProkBERT-mini` / `ESM-2` 靶向位点（`hopQII`/`hopQI`/`mutY`）与 8-oxoG 氧化损伤突变谱的跨大洲 OOD 泛化闭环**。
 
+- 完整手把手复现教程（零基础、支持纯 GitHub 网页免费跑 & 本地/OpenI 命令行跑）：**[TUTORIAL.md](TUTORIAL.md)**
 - 完整实验记录本（含 5 幕科研避坑教学主线与每一步 GitHub Actions Run 溯源）：[EXPERIMENT_LOG.md](EXPERIMENT_LOG.md)
 - 完整研究方案与近两年文献综述（`HpGP` / `PMC12922380` / `HpRS` / `DNABERT-2` / `ProkBERT` / `Evo 2` / `BacFormer`）：[RESEARCH_PLAN.md](RESEARCH_PLAN.md)
 
@@ -75,23 +76,52 @@ hpylori-hpgp-foundation/
 └── LICENSE                          # MIT License
 ```
 
-## 快速复现
+## 手把手复现指南（两种方式任选，完整排错与代码导读见 [TUTORIAL.md](TUTORIAL.md)）
+
+### 方式 A：零配置、不花钱、不用自己电脑（推荐给学弟学妹！）
+
+直接用 GitHub 免费云端服务器（4 核 CPU / 16 GB RAM）一键跑完全套 M1–M6：
+1. 点击本页右上角 **Fork** 到你自己的 GitHub 账号；
+2. 打开你 Fork 后的仓库 → 点击顶部 **Actions** → 启用 Workflows；
+3. 按顺序在左侧选中工作流并点击 **Run workflow**：
+   - `CI & M1 GC OOD Benchmark`（约 10 分钟，跑 60 组胃癌 OOD 消融）
+   - `M2 Shortcut Diagnosis & Deconfounding LOCO`（约 8 分钟，捷径诊断 + 5 类去混淆）
+   - `M3 HpRS Audit & Mutational-Spectrum LOCO`（约 8 分钟，8-oxoG 归一化突变谱）
+   - `M4b Full-554 Per-Locus ProkBERT Attribution & Figures`（约 28 分钟，下载 553 株基因组并出 `fig1–fig3`；跑完记下 URL 末尾的 **Run ID**）
+   - `M5 Sparse-Locus & Attention Fusion LOCO`（填入你的 M4b Run ID，约 5 分钟，出 `fig4–fig5`）
+   - `M6 DNA FM vs Protein LM (ESM-2) & HpRS Audit`（填入你的 M4b Run ID，约 14 分钟，出 `fig6`）
+4. 每次运行完成后，在页面 **Summary** 直接看表格，在底部 **Artifacts** 一键下载全部报告与 300 DPI 高清图！
+
+### 方式 B：本机 / Linux 服务器 / OpenI 命令行逐步骤复现
 
 ```bash
+# 1. 克隆并安装依赖（Python 3.10–3.12）
 git clone https://github.com/natureLanguageQing/hpylori-hpgp-foundation.git
 cd hpylori-hpgp-foundation
 pip install -e ".[gbdt,dev]"
+pip install torch "transformers>=4.44,<5" einops
 
-# 1. 校验 HpGP 元数据并拉取轻量外部数据集 (HP_ML + HpGP BGC)
+# 2. M0：校验 HpGP 元数据 + 拉取轻量外部数据集 (HP_ML 36.6 MB + HpGP BGC 0.19 MB) + 冒烟测试
 python scripts/verify_and_fetch_metadata.py
 python scripts/fetch_external_bundles.py
 python scripts/prepare_external_cohorts.py
-
-# 2. 运行单元测试
 PYTHONPATH=src pytest -v
 
-# 3. 也可直接 Fork 本仓库，在 GitHub Actions 页面手动触发 M1–M5 任意一条工作流！
+# 3. M1–M3：OOD 坍塌复现 → 捷径诊断与去混淆 → 8-oxoG 归一化突变谱（普通电脑可跑，无需大硬盘）
+python scripts/run_gc_baseline.py --n-bootstrap 300 --include-optional
+python scripts/diagnose_and_deconfound.py --n-bootstrap 300
+python scripts/m3_hprs_and_mutspec.py --n-bootstrap 300
+
+# 4. M4b–M6：真实 DNA/蛋白基础模型（需安装 blastn 与 NCBI datasets CLI；国内建议先 export HF_ENDPOINT=https://hf-mirror.com）
+python scripts/m4b_perlocus_full554.py --model-id neuralbioinfo/prokbert-mini --n-bootstrap 300
+python scripts/m5_sparse_locus_fusion.py \
+  --embeddings-npz outputs/m4b_perlocus_554/perlocus_embeddings_554.npz \
+  --ranking-csv outputs/m4b_perlocus_554/perlocus_ranking.csv --n-bootstrap 300
+python scripts/m6_dna_vs_protein_fm.py \
+  --m4b-npz outputs/m4b_perlocus_554/perlocus_embeddings_554.npz --n-bootstrap 300
 ```
+
+> 详细的环境安装命令、每步预期输出自检点、核心代码导读、如何套用到你自己的菌株数据集以及常见报错排错，请直接阅读 **[TUTORIAL.md](TUTORIAL.md)**。
 
 ## 数据、文献与机构致谢
 
