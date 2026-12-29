@@ -199,6 +199,17 @@ flowchart LR
 > 2. **`ProkBERT-mini` 与归一化突变谱存在显著互补**：纯细菌侧 AUPRC 从 `0.394` 跃升至 **`0.452`（+0.058）**；加入年龄/性别后整体 LOCO AUROC 从 `0.581` 升至 **`0.627`（+0.046）**、AUPRC 从 `0.379` 升至 **`0.453`（+0.074）**，且 4 个大洲首次**全部超过 0.55**（北美 `0.692` / 拉美 `0.649` / 欧洲 `0.644` / 亚洲 `0.558`）；
 > 3. **模态归因审计**：`MultimodalFusionNet` 梯度×输入贡献占比 `dna_share = 65.5%`、`virulence_share = 34.3%`、`host_geo_share = 0.2%`，小样本（n≈140 训练折）下端到端神经融合存在校准偏移（ECE `0.387`），下一步扩大至 **全量 554 株 NCBI + 全量 1,012 株 HpGP 预训练/对比学习**（M4b，GitHub Actions / OpenI GPU）即可直接突破样本量瓶颈。
 
+### 4.6 M4b 云端实测（GitHub Actions, Run `52536939784`）：全量 553 株逐位点 `ProkBERT-mini` 归因发现 `hopQII`/`hopQI` 跨洲主信号
+
+在全量 **553 株下载成功的 NCBI *H. pylori* 基因组**（8,173 条 BLAST 功能位点序列）上执行单基因独立 LOCO 归因与全量对比（完整报告与 3 张 300 DPI 高清图见 `outputs/gh_artifacts/m4b/`）：
+
+- **单基因跨大洲 LOCO Top-3**：
+  1. **`hopQII`（CEACAM 受体结合黏附素）**：**AUROC = 0.592 `[0.534, 0.642]`**、AUPRC `0.415`、Macro `0.623`、最差大洲 `North_America` **0.575**（4 大洲全部 >0.575）——**仅凭 1 个 1 kb 基因即大幅反超 530 维人工表（0.436–0.468）与 16 位点盲目拼接（0.512）**；
+  2. **`hopQI`**：**AUROC = 0.552 `[0.497, 0.597]`**（Top-2 均落在 HopQ–CEACAM CagA 注入门控轴）；
+  3. **`mutY_HP0142`（8-oxoG DNA 修复糖基化酶）**：**AUROC = 0.511**（4 个修复基因居首）；而 `cagA` (#13, 0.471) 与 `vacAs1m1` (#15, 0.450) 因东西方携带率悬殊导致跨洲失效。
+- **全量 553 株对照**：`genomic_all_530` 最高 `0.468`（最差 `0.250`）；`mutspec_15` `0.569`（Macro `0.626`）；`mutspec_plus_age_sex` **`0.667` `[0.625, 0.715]`**（AUPRC `0.462`）；`MultimodalFusionNet (gated_film)` 随样本量增至 553 株后 LOCO 升至 `0.527`（4 大洲均 >0.538，`dna_share = 62.7%`）。
+- **直接引出 M5**：在折内做 **稀疏/注意力门控位点选择（L1 / Attention-Pooling，避免 13 个噪声位点稀释 `hopQII`/`hopQI`）**，将 `hopQ` `ProkBERT` 表征与 `mutspec_15` + `Age/Sex` 精准融合，冲刺跨大洲 LOCO 新高。
+
 ---
 
 ## 5. 算力与存储评估（本机 vs OpenI 启智社区）

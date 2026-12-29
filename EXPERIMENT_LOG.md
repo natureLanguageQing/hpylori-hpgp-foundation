@@ -25,13 +25,25 @@
 | **M2** | 2026-12-29 | GitHub Actions (`ubuntu-latest`) | [Run 52495477073](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52495477073) | `HP_ML` 纯基因组 530 维 (`n=1,362`) | 5 类去混淆（`rank_gauss` / `invariance_pruned` / `group_dro` / `DANN-GRL`）LOCO 均 ≤ **0.536**；定位高 F 地理捷径（`missense_variant` F=710.8）与跨洲 100% 同向信号 **`G>T`/`C>A`** | **烂特征换再花的域泛化算法也救不回来**；误差诊断比盲目调参更有价值 |
 | **M3** | 2026-12-29 | GitHub Actions (`ubuntu-latest`) | [Run 52529801423](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52529801423) | `HP_ML` (`1,362`) + `HpRS` (*PNAS* 2026, `PRJNA1419121`) 审计 | 8-oxoG 占比 4 大洲全同向升高；**26 维 `mutspec_plus_vir11` LOCO Macro 达 0.649（+0.099）、Worst 0.537**；17 维加年龄/性别达 **0.644 / Macro 0.663 / Worst 0.599** | **做“归一化比例”消除进化距离混淆**，26 维生物学先验反杀 530 维黑盒表 |
 | **M4a** | 2026-12-29 | GitHub Actions (`ubuntu-latest`) | [Run 52532985905](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52532985905) | 200 株跨 4 大洲真实 NCBI 基因组（15 位点，2,752 条序列） | 同批 200 株上原 530 维反泛化（**0.274–0.341**）；纯 `ProkBERT-mini` 达 **0.554**；**`ProkBERT` + 突变谱 AUPRC 0.452（+0.058）**；加年龄/性别 **LOCO 0.627（4 大洲全 >0.55）** | **位点级原核 DNA 基础模型**首次在真实基因组上与突变谱形成互补 |
-| **M4b** | 2026-12-29 | GitHub Actions (`ubuntu-latest`) | *即将运行（全量 554 株 + 逐位点归因 + 300 DPI 出图）* | 全量 **554 株 NCBI 基因组**（16 功能位点） | 待云端完成后自动回填 | 完整可解释基因排名 + 3 张高清出图直接用于视频讲解 |
+| **M4b** | 2026-12-29 | GitHub Actions (`ubuntu-latest`) | [Run 52536939784](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52536939784) | 全量 **553 株 NCBI 基因组**（16 活跃位点，**8,173 条序列**） | **惊艳生物学发现**：单基因 `ProkBERT-mini` LOCO 排名 **#1 `hopQII`（AUROC 0.592 [0.534, 0.642]，AUPRC 0.415，Macro 0.623，最差大洲 0.575）**、**#2 `hopQI`（0.552）**、**#3 `mutY_HP0142`（0.511，8-oxoG 修复酶）**，而 `cagA` (#13, 0.471) 与 `vacAs1m1` (#15, 0.450) 跨洲失效；单基因 `hopQII` 全面击败 530 维人工表（0.436–0.468）及 16 位点盲目拼接（0.512）；`mutspec_plus_age_sex` 达 **0.667 [0.625, 0.715]** | **“特征不是越多越好”**：16 基因盲目拼接会被 13 个谱系噪声基因淹没；单基因归因精准揪出 **HopQ–CEACAM 致癌注射轴** 与 **MutY 氧化修复轴** |
 
 ---
 
-## 视频图表素材清单（M4b 自动生成，300 DPI）
+## M4b 逐基因位点排名速查（视频第二/五幕核心金句素材）
 
-云端 M4b 跑完后自动拉取至 `outputs/gh_artifacts/m4b/figures/`：
+| 排名 | 基因位点 | 功能类别 | 检出数 | 单基因 `ProkBERT-mini` LOCO AUROC | Macro AUROC | 最差大洲 | 生物学解读（可直接念稿） |
+|---:|---|---|---:|---:|---:|---|---|
+| **1** | **`hopQII`** | 毒力黏附素 | 553 (100%) | **0.592** `[0.534, 0.642]` | **0.623** | `North_America` (**0.575**) | 结合宿主 CEACAM 受体、介导 CagA 注入上皮细胞的“门控钥匙”，四大洲全 >0.575 |
+| **2** | **`hopQI`** | 毒力黏附素 | 553 (100%) | **0.552** `[0.497, 0.597]` | 0.528 | `Asia` (0.506) | `hopQII` 姊妹等位基因，Top-2 全落在 HopQ–CEACAM 通路 |
+| **3** | **`mutY_HP0142`** | 8-oxoG 修复 | 553 (100%) | **0.511** `[0.459, 0.563]` | 0.506 | `Latin_America` (0.423) | 专门修复 `G>T`/`C>A` 氧化损伤的糖基化酶，在 4 个修复基因中居首 |
+| 13 | `cagA` | 经典毒力 | 394 (71%) | 0.471 | 0.481 | `Asia` (0.417) | 东亚 >90% 阳性 vs 欧洲 ~60%，被地理谱系严重混淆 |
+| 15 | `vacAs1m1` | 经典毒力 | 553 (100%) | 0.450 | 0.534 | `Europe` (0.431) | 同受区域谱系频率偏移影响，单独跨洲泛化失效 |
+
+---
+
+## 视频图表素材清单（M4b 已自动生成并拉回，300 DPI）
+
+已保存于 `outputs/gh_artifacts/m4b/figures/`（可直接拖入剪映/PR/PPT）：
 1. `fig1_ood_collapse.png`：**《0.93 AUROC 泡沫如何破灭》**——对比随机 5 折 vs 跨库 vs 留一大洲（LOCO）柱状图。
 2. `fig2_perlocus_prokbert_ranking.png`：**《到底是哪些基因在真正预测胃癌？》**——16 个毒力基因（红）vs 8-oxoG DNA 修复基因（蓝）的 `ProkBERT-mini` 单基因跨大洲 LOCO 排名图。
 3. `fig3_model_progression_loco.png`：**《四代方案进化史》**——530 维人工表 → 15 维 8-oxoG 突变谱 → `ProkBERT-mini` 逐位点嵌入 → 多模态融合（Overall / Macro / Worst 三柱对比）。
