@@ -5,6 +5,8 @@ on:
     branches: [ main ]
     paths-ignore:
       - "**.md"
+      - "LICENSE"
+      - "docs/**"
       - ".github/workflows/m2-deconfound-ood.yml"
       - ".github/workflows/m3-hprs-and-mutspec.yml"
       - "scripts/diagnose_and_deconfound.py"
