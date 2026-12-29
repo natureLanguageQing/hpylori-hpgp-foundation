@@ -3,6 +3,12 @@ name: CI & M1 GC OOD Benchmark
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - "**.md"
+      - ".github/workflows/m2-deconfound-ood.yml"
+      - ".github/workflows/m3-hprs-and-mutspec.yml"
+      - "scripts/diagnose_and_deconfound.py"
+      - "scripts/m3_hprs_and_mutspec.py"
   workflow_dispatch:
     inputs:
       run_full_m1:

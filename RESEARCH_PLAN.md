@@ -152,6 +152,23 @@ flowchart LR
 > 2. **文献 `~0.93–0.95` 高分存在严重域内捷径依赖**：530 维人工序列描述符 + 变异计数在 5 折随机划分下可达 **0.922**（加人口学 **0.931**），但一旦进入 **Leave-One-Continent-Out (`loco`)**，纯基因组模型**暴跌 -0.383 ~ -0.393 至 0.520–0.539（欧洲 0.493–0.505、亚洲 0.380–0.460）**，甚至**显著劣于仅用 `Age + Sex` 的逻辑回归（0.655）**；
 > 3. **跨库验证（`leave_source_out`）仍维持 0.762–0.780**：说明 `loco` 坍塌并非 EnteroBase vs NCBI 测序/组装库差异主导，而是**地理/系统发育谱系偏移（phylogenetic shortcut）**主导。这为下一阶段引入 **HpGP 全球无监督基因组基础模型预训练 + 谱系解耦/不变表示 + 亚洲队列（`HpRS` `PRJNA1419121`）补充** 提供了无可辩驳的实证立论。
 
+### 4.3 M2 云端实测（GitHub Actions）：捷径特征定位与五类去混淆算法全线失效
+
+在 GitHub Actions（`ubuntu-latest`，安装 `XGBoost` + `LightGBM` + `PyTorch`）完成全量 **60 组 M1 基准**（Run `52495421819`）与 **M2 捷径诊断 + 去混淆 LOCO 基准**（Run `52495477073`，均退出码 `0`）：
+
+1. **M1 补齐 `XGBoost` / `LightGBM`**：`stratified` 5 折 `combined_no_geo` 上 `lightgbm` 达 **0.934**（AUPRC 0.888）、`xgboost` **0.929**（ECE 0.041）；但 `loco` 纯基因组 `genomic_all` 全线跌至 **0.451–0.548**（`lightgbm` 0.548、`xgboost` 0.536、`hgb` 0.529、`rf` 0.521、`logreg` 0.451；亚洲最差域低至 **0.330**）。
+2. **定位典型“辛普森悖论”谱系捷径特征**（高大洲间 ANOVA F、近零大洲内胃癌效应）：
+   - `missense_variant`（大洲 ANOVA **F = 710.8**）、`AGG`（F = 281.9）、`stop_lost&missense_variant&disruptive_inframe_deletion`（F = 223.5，全局 GC `|t| = 3.93` 但**大洲内均值 d = +0.015、符号一致率 0.00**）、`GAC`（F = 156.4，全局 `|t| = 3.68` 但大洲内 d = +0.024）。
+   - 相反，低混淆且跨大洲方向 100% 一致的特征为 **`G>T`（F = 0.9，大洲内 d = +0.515，一致率 1.00）与 `C>A`（F = 1.8，d = +0.467，一致率 1.00）**——对应慢性胃黏膜炎症诱导的 **8-oxoG 氧化损伤突变谱**，与 `HpRS` (*PNAS* 2026) 的 DNA 修复核心通路高度呼应。
+3. **仅靠后处理去混淆无法挽救全基因组汇总表格特征**（`loco` 纯基因组 AUROC）：
+   - `standard` 最佳（`lightgbm`）：**0.548** `[0.515, 0.582]`
+   - `rank_gauss_norm`：`xgboost` **0.536** / `hgb` **0.529**
+   - `invariance_pruned`（折内低 F 筛选）：`xgboost` **0.516** / `logreg` **0.513**（仅将线性模型由 0.451 拉升 +0.062）
+   - `group_dro_weighted`：`xgboost` **0.516** / `hgb` **0.508**
+   - `domain_adv_mlp`（PyTorch DANN-GRL）：**0.495** `[0.464, 0.528]`
+
+> **方法学闭环结论**：仅在全基因组平均的 k-mer / Z-curve / 汇总变异计数表上做算法级域泛化（RankNorm / 不变特征筛选 / GroupDRO / DANN-GRL）**无法突破 LOCO ~0.55 天花板**；必须转向 **位点级（locus-resolved）序列与基因组基础模型表征**（`ProkBERT`/`DNABERT-2`/`Evo 2` 聚焦功能位点与 DNA 修复通路）并引入亚洲临床队列（`HpRS` `PRJNA1419121`）。
+
 ---
 
 ## 5. 算力与存储评估（本机 vs OpenI 启智社区）
