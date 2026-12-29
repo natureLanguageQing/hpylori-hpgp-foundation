@@ -210,6 +210,17 @@ flowchart LR
 - **全量 553 株对照**：`genomic_all_530` 最高 `0.468`（最差 `0.250`）；`mutspec_15` `0.569`（Macro `0.626`）；`mutspec_plus_age_sex` **`0.667` `[0.625, 0.715]`**（AUPRC `0.462`）；`MultimodalFusionNet (gated_film)` 随样本量增至 553 株后 LOCO 升至 `0.527`（4 大洲均 >0.538，`dna_share = 62.7%`）。
 - **直接引出 M5**：在折内做 **稀疏/注意力门控位点选择（L1 / Attention-Pooling，避免 13 个噪声位点稀释 `hopQII`/`hopQI`）**，将 `hopQ` `ProkBERT` 表征与 `mutspec_15` + `Age/Sex` 精准融合，冲刺跨大洲 LOCO 新高。
 
+### 4.7 M5 云端实测（GitHub Actions, Run `52546023712`）：稀疏机制融合创全项目跨大洲 LOCO 新高
+
+直接复用 M4b 的 553 株逐位点 `ProkBERT-mini` 嵌入，在严格无泄漏 LOCO 下验证稀疏机制融合与端到端注意力门控（5 分 29 秒，完整报告与 2 张 300 DPI 压轴图见 `outputs/gh_artifacts/m5/`）：
+
+- **严格嵌套折内验证（Zero-Leakage Confirmation）**：Inner-LOCO 在 **4/4 个大洲训练折全部自动将 `hopQII` 排在第 1 位**，排除了事后挑基因的泄漏嫌疑；
+- **纯细菌侧新高（`hopq_axis_fm_mutspec`, `logreg_l2`, 零人口学特征）**：LOCO Overall **`0.603`**（AUPRC `0.419`）、Macro **`0.653`**（`Asia` 0.763 / `Latin_America` 0.648 / `Europe` 0.619 / `North_America` 0.582）、Worst **`0.582`**（较 530 维人工表最差域 `0.250` 提升 **+0.332**）；
+- **全模型新高**：
+  - `hopq_axis_fm_mutspec_demo` (`logreg_l2`)：**Overall `0.682` `[0.642, 0.727]`**、AUPRC **`0.483`**、ECE **`0.147`**（北美 `0.698` / 欧洲 `0.695` / 亚洲 `0.660` / 拉美 `0.564`）；
+  - `hopq_muty_fm_mutspec_demo` (`hgb`)：**Macro `0.685`**、**Worst Continent `0.615`**（四大洲全部 >0.615，较 530 维最差域提升 **+0.365**）；
+- **端到端注意力网络（`AttentionLocusFusionNet`）**：LOCO 由 `MultimodalFusionNet` 的 `0.527` 升至 **`0.589`**，学到的 Top-2 注意力位点恰好是 8-oxoG 氧化修复酶 **`nth_HP0585` (0.1103)** 与 **`mutY_HP0142` (0.0957)**。
+
 ---
 
 ## 5. 算力与存储评估（本机 vs OpenI 启智社区）
