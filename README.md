@@ -3,7 +3,9 @@
 [![CI & M1 GC OOD Benchmark](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/workflows/ci-and-m1-benchmark.yml/badge.svg)](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/workflows/ci-and-m1-benchmark.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-面向转化医学 AI 与微生物基因组学的开源研究与教学项目：**从 0.93 AUROC 的随机划分泡沫，到基于 `ProkBERT-mini` 靶向位点（`hopQII`/`hopQI`/`mutY`）与 8-oxoG 氧化损伤突变谱的跨大洲 OOD 泛化闭环**。
+> **研究机构 / 支持单位**：**贝能达医养康研究院**（转化医学 AI 与微生物基因组学研究方向）
+
+面向转化医学 AI 与微生物基因组学的开源研究与教学项目：**从 0.93 AUROC 的随机划分泡沫，到基于 `ProkBERT-mini` / `ESM-2` 靶向位点（`hopQII`/`hopQI`/`mutY`）与 8-oxoG 氧化损伤突变谱的跨大洲 OOD 泛化闭环**。
 
 - 完整实验记录本（含 5 幕科研避坑教学主线与每一步 GitHub Actions Run 溯源）：[EXPERIMENT_LOG.md](EXPERIMENT_LOG.md)
 - 完整研究方案与近两年文献综述（`HpGP` / `PMC12922380` / `HpRS` / `DNABERT-2` / `ProkBERT` / `Evo 2` / `BacFormer`）：[RESEARCH_PLAN.md](RESEARCH_PLAN.md)
@@ -91,8 +93,9 @@ PYTHONPATH=src pytest -v
 # 3. 也可直接 Fork 本仓库，在 GitHub Actions 页面手动触发 M1–M5 任意一条工作流！
 ```
 
-## 数据与文献致谢
+## 数据、文献与机构致谢
 
+- **研究与开源支持**：本项目由 **贝能达医养康研究院** 发起并开源维护，面向科研协作与青年学者/学弟学妹的转化医学 AI 教学实践。
 - Thorell et al., *Nature Communications* 14:8184 (2023), `doi:10.1038/s41467-023-43562-y`, Zenodo `10.5281/zenodo.10048320`, NCBI `PRJNA529500`
 - Narasimhan et al., *BMC Gastroenterology* (2026), `doi:10.1186/s12876-025-04595-3` (`PMC12922380`), `HP_ML` Zenodo `10.5281/zenodo.17085927`
 - Song et al., *PNAS* 123(24) (2026), `doi:10.1073/pnas.2603926123` (`HpRS`, `PRJNA1419121`)

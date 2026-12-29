@@ -1,6 +1,7 @@
 # 研究方案：HpGP 全球幽门螺杆菌基因组队列 → 毒力分型、基因组基础模型与跨大洲 OOD 胃癌结局预测
 
 > 版本：v0.1（2026-12-29 前期核查与方案定稿）  
+> 研究机构：**贝能达医养康研究院**  
 > 工作目录：`/Users/yanguangqing/.gemini/antigravity/scratch/hpylori-hpgp-foundation`
 
 ---

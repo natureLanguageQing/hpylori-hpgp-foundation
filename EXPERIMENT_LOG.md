@@ -1,6 +1,7 @@
 # 实验记录本（视频与教学素材总账）
 
 > 项目：**幽门螺杆菌全球基因组队列（HpGP）→ 毒力分型、基因组基础模型与跨大洲 OOD 胃癌结局预测**  
+> 研究机构：**贝能达医养康研究院**  
 > GitHub 仓库：https://github.com/natureLanguageQing/hpylori-hpgp-foundation  
 > 记录原则：**所有实验编号、Run ID、样本量、指标与坑点全部来自真实运行日志，方便直接转化为科研教学视频分镜与 PPT**。
 
