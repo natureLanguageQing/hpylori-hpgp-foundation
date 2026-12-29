@@ -1,0 +1,180 @@
+# 研究方案：HpGP 全球幽门螺杆菌基因组队列 → 毒力分型、基因组基础模型与跨大洲 OOD 胃癌结局预测
+
+> 版本：v0.1（2026-12-29 前期核查与方案定稿）  
+> 工作目录：`/Users/yanguangqing/.gemini/antigravity/scratch/hpylori-hpgp-foundation`
+
+---
+
+## 1. 数据集核查结果与标签可用性（实测）
+
+### 1.1 Zenodo `10.5281/zenodo.10048320`（Concept DOI `10.5281/zenodo.10048270`）
+
+经 Zenodo REST API 实测，`10048270` 为 concept DOI，HTTP 302 重定向至版本记录 `10048320`（发布日期 `2023-12-11`，协议 `CC-BY-4.0`，对应 Thorell et al., *Nature Communications* 14:8184, 2023, `doi:10.1038/s41467-023-43562-y`, PMID `38081806`, PMCID `PMC10713588`）。
+
+| 文件名 | 大小 | MD5 | 本阶段状态 |
+|---|---:|---|---|
+| `Thorell_and_Munoz-Ramirez_et al_HpGP Genomes.xlsx` | 94.999 KB | `0514239bdbaba7e55a77dc37993bba0b` | ✅ 已拉取并校验 |
+| `Supplementary_Data_2_255_refs.xlsx` | 24.280 KB | `d098c20319765e399b49f37a7fe0c0c1` | ✅ 已拉取并校验 |
+| `255_refs_prokka.tar.gz` | 759.76 MB | `8273cedb31a5eb2340c5a82729e7f12a` | ⏳ 脚本已就绪（dry-run） |
+| `HpGP-1012set-ncbi.tar.gz` | **2,574.78 MB (2.575 GB)** | `ffa0c622a809d446820622437fd14778` | ⏳ >2 GB，待确认后下载 |
+| **合计** | **3.335 GB (3.106 GiB)** | — | — |
+
+样本规模与序列体量（解析自已下载的 Excel 元数据）：
+- **HpGP Phase 1 主队列**：**1,012 株**（1,011 临床分离株 + 1 参考株 `HpGP-26695-ATCC`）；环化完整基因组 **1,005 / 1,012**（7 株未环化，断点标记 100 `N`）；总碱基数 **1,654,057,721 bp（1.654 Gbp）**，单株长度 1,483,503–1,757,475 bp。
+- **地理覆盖**：52 个国家/地区字符串（已全部无缺失映射至 7 个宏大洲/区域）：
+  - `Europe` (376), `Latin_America` (232), `East_Asia` (117), `South_SE_Asia` (105), `North_America` (88), `West_Central_Asia` (53), `Africa` (41)。
+- **人群亚型（`FS subpopulation`，17 类）**：`hspEurasia` (200), `hspSWEurope` (172), `hspEAsia` (166), `hspSWEuropeLatinAmerica` (114), `hspNEurope` (103), `hspAfrica1NAmerica` (58), `hspSWEuropeChile` (43), `hspAfrica1SAfrica` (38), `HpAsia2` (34), `hspIndigenousAmerica` (21), `hspAfrica1MiscAmerica` (19), `hpNEAfrica` (17), `hspUral` (12), `hspAfrica1WAfrica` (8), `HpAfrica2` (4), `hpNorthAsia` (2), `hpSahul` (1)。
+- **毒力基因标注（Excel 仅含 `cagA`）**：NCBI PGAP 注释完整 `cagA` (`+`) = **655 (64.7%)**，假基因 (`(+)`) = **55 (5.4%)**，缺失 (`-`) = **302 (29.8%)**。
+- **255 参考株**：17 个历史种群各 **15 株**（共 255 株，**0.413 Gbp**），来源 NCBI (178) / EnteroBase (58) / Datadryad (19)，已全部无缺失映射至 7 个宏区域。
+
+### 1.2 NCBI BioProject `PRJNA529500` 与关键标签审计
+
+经 NCBI E-utilities 实测（2026-12-29）：
+- 当前 `PRJNA529500` 关联 **1,240 个 BioSample**（发布年份：2023 年 1,020 个、2024 年 34 个、2026 年 186 个）、**1,017 个 Assembly**、**1,012 条 nuccore**、**0 个 SRA**。
+- 与 Phase 1 Excel 的 `HpGP ID` 精确匹配 **1,012 / 1,012（0 重复）**，另有 **228 个非 Phase 1 新增 BioSample**。
+- **疾病结局与宿主协变量公开可得性（关键约束！）**：
+
+| 集合 | `host_disease` 非缺失 | `host_age` 非缺失 | `host_sex` 非缺失 | 疾病标签细分 |
+|---|---:|---:|---:|---|
+| Phase 1 主表 (1,012) | **0 / 1,012 (0.0%)** | **0 / 1,012 (0.0%)** | **0 / 1,012 (0.0%)** | 无 |
+| Phase 1 对应 NCBI BioSample (1,012) | **0 / 1,012 (0.0%)** | **0 / 1,012 (0.0%)** | **0 / 1,012 (0.0%)** | 全部为 `missing` |
+| 全部 `PRJNA529500` BioSample (1,240) | **24 / 1,240 (1.9%)** | **6 / 1,240 (0.5%)** | **0 / 1,240 (0.0%)** | `Gastritis`: 9, `Health`: 9, `Stomach neoplasm` (注 Gastric cancer): 3, `Duodenal Ulcer`: 2, `Gastric cancer`: 1 |
+
+### 1.3 补充公开资源（后续阶段可直接衔接）
+- `HpGP/Code-and-Data v1.0` (`10.5281/zenodo.8381170`, 82.44 MB)：Thorell et al. 2023 原始分析脚本与输入数据。
+- `HpGP BGC results tables v1.1.1` (`10.5281/zenodo.17238226`, 0.19 MB)：HpGP 生物合成基因簇衍生结果表。
+- `HP_ML v1.0.2` (`10.5281/zenodo.17085927`, 36.59 MB, `github.com/Venkatesh-99/HP_ML`)：Narasimhan et al. 2026 (`PMC12922380`) 的 1,363 株公开胃癌/非胃癌建模流水线（含 Accession 列表，可用于外部临床结局微调与基准复现）。
+- `H. pylori RNA island pangenome` (`10.5281/zenodo.23997586`, 23.80 GB)：体量过大，本阶段不下载。
+
+> **结论**：仅凭公开 HpGP Phase 1 元数据**无法直接训练胃癌 vs 非胃癌分类器**。本方案采用**双阶段解耦设计**：
+> 1. **阶段 A（纯 HpGP 公开数据闭环）**：在 1,012 + 255 完整基因组上做 DNA/蛋白基础模型表征提取/继续预训练，以及**毒力分型（`cagA`、`vacA s/i/m`、`cagPAI` 完整性、EPIYA 基序等）与 17 类亚型/地理 OOD 泛化基准**；
+> 2. **阶段 B（外部临床结局队列迁移）**：将阶段 A 学到的细菌基因组基础表征迁移至**公开有临床结局标注的外部队列**（如 `PMC12922380` 1,363 株、`HpRS` 528 株 + BV-BRC 验证集，并持续追踪 HpGP 联盟 `NCT02788214` 后续临床元数据释放或走正式数据申请）。
+
+---
+
+## 2. 近两年 Baseline 与 DNA 基础模型文献调研
+
+### 2.1 现有 *H. pylori* 胃癌预测与毒力/SNP 基线
+
+| 研究 | 数据队列与规模 | 特征与模型 | 验证协议 | 报告指标 | 关键局限 / 泄漏风险 |
+|---|---|---|---|---|---|
+| **Narasimhan et al. (2026)**, *BMC Gastroenterol*, `PMC12922380`, `10.1186/s12876-025-04595-3` | 1,363 株公开基因组（NCBI 582 + EnteroBase 781，1991–2024；欧洲占 870 株，高度失衡） | 533 特征经 `ShapRFECV` 筛至 93（宿主年龄 + 地理 + `cagA`/`vacA`/`babA2` + iFeatureOmega Z-curve/k-mer + MathFeature 熵/ORF）；LR / RF / XGBoost + `SMOTE-NC` | `StratifiedShuffleSplit` (80/20，**按标签随机划分，未按系统发育/国家/研究分组**) | 整体 AUROC：LR **0.830** (0.779–0.880, GC AUPRC 0.675)；RF/XGB **0.950–0.954** (0.904–0.976)；纯人口学 RF **0.735** / XGB **0.783**；纯基因组 RF **0.947** (AUPRC 0.919) | **跨洲急剧掉点**：RF 欧洲 **0.986** → 北美 **0.781（-0.205）**；LR 欧洲 **0.866** → 南美 **0.542**；亚洲测试集仅 18 株且 **0 例胃癌**（无法计算 AUROC）。且随机划分易受克隆株/医院批次泄漏影响 |
+| **Song et al. (2026)**, *PNAS* 123(24), `10.1073/pnas.2603926123` (`HpRS`) | 528 株高质量全基因组（Correa 级联：NAG/AG/IM/GC）+ BV-BRC 与独立医院外部队列 | 群体结构校正后的全基因组 GWAS SNPs + 随机森林（HpRS 菌株风险评分） | 重复交叉验证 + 内部留出 + 外部队列验证 | 重复 CV AUC **0.902** (0.892–0.912)；内部留出 **0.780**；外部 BV-BRC **0.871**；医院队列 (IM vs NAG/AG) **0.843** | 揭示全基因组聚类主要跟随**地理谱系**而非疾病阶段，且高贡献 SNP 主要富集在**核心细胞功能（DNA 修复、翻译、脂质/中心代谢）**而非仅传统毒力基因；但仍受限于 SNP 对齐参考株及缺乏非编码/结构变异建模 |
+
+### 2.2 DNA / 细菌基因组基础模型对比与局限
+
+| 模型 | 参数量 | 上下文长度 | 预训练语料 | 代表文献 | 细菌基因组任务优势 | 核心局限 |
+|---|---:|---:|---|---|---|---|
+| **DNABERT-2** | ~117M | 4,096 BPE tokens | 多物种基因组（真核为主） | Zhou et al., ICLR 2024 | 轻量、Transformer 生态成熟，易微调与部署（含 Ascend/V100） | 语料偏向真核生物；BPE 对单碱基突变敏感性下降；难以捕获全基因组长程操纵子/水平转移结构 |
+| **HyenaDNA** | ~6M–55M | 至 1M nt | 人类参考基因组 `hg38` | Nguyen et al., NeurIPS 2023 | 亚二次长上下文、单碱基分辨率 | **纯人类预训练导致原核域偏移严重**（无内含子、高编码密度、GC 波动不同） |
+| **Caduceus** | ~8M–13M | 8k–131k nt | 人类参考基因组 `hg38` | Schiff et al., 2024 | 双向且反向互补等变（RC-equivariant） | 同为人类语料偏移；Mamba CUDA 内核依赖强；跨物种全基因组泛化未经充分验证 |
+| **ProkBERT** | ~110M (及 mini) | ~4k bp | 原核 RefSeq / contigs（细菌/古菌/噬菌体） | Ligeti et al., 2024 | 原核专用语料 + LCA 分词，适合启动子与毒力位点短序列分类 | 上下文仅 4k bp，需滑窗聚合，难以建模跨位点上位效应（epistasis） |
+| **Evo** | 7B | 131k nt | OpenGenome (~300 Gbp 原核与噬菌体) | Nguyen et al., *Science* 2024 | 原核单碱基长上下文、多尺度（DNA/RNA/蛋白）表征强 | StripedHyena 显存/算子门槛高；生成与判别仍难忠实保持全基因组全局句法 |
+| **Evo 2** | 7B / 20B / 40B | 至 1M nt | OpenGenome2 (~8.8–9.3 Tbp 全生命域) | Brixi et al., 2025 / *Nature* 2026 | 目前最强跨生命域长上下文单碱基基础模型 | 40B/7B 强依赖 **H100/A100 80GB + FP8**；在细菌全基因组结构组织评估中仍可被简单 CNN 区分，且相对专门对齐/pangenome 模型在 AMR/表型上收益往往温和 |
+| **BacFormer** | ~26M–332M | 全基因组有序蛋白序列 | 大规模细菌完整基因组 | BacBench / BacFormer (2025–2026) | 显式建模染色体/质粒基因顺序、操纵子与 PPI（PPI AUROC ~79%） | **对非编码区/启动子单碱基突变盲视**；需与核苷酸 FM 互补 |
+
+---
+
+## 3. 核心创新点与技术路线
+
+围绕**“从人工毒力特征走向基因组基础模型 + 跨大洲 OOD 泛化与可解释归因”**，定义 3 个可证伪的核心贡献：
+
+1. **双尺度混合表征（靶向毒力 + 基因组基础模型）与显式谱系解耦**：
+   - 将人工毒力基因（`cagA`, `vacA s/i/m`, `cagPAI` 完整性, `babA2`, `sabA`, `oipA`, `dupA`, EPIYA 分型）与 **原核优先 DNA 基础模型**（首选 `ProkBERT` / `DNABERT-2` 滑窗 + 后续 GPU 升级 `Evo`/`Evo 2` 与 `BacFormer`-style ESM-2 蛋白序列模型）融合；
+   - 借助 HpGP 17 类 fineSTRUCTURE 亚型，对比 **常规融合** vs **对抗去混淆/谱系不变表示（Domain-Invariant / GroupDRO）**，验证模型是否摆脱对“欧洲 vs 东亚背景谱系”的捷径依赖。
+2. **严格防泄漏的跨大洲/跨亚型 OOD 评测基准（对标并纠正 `PMC12922380` 缺陷）**：
+   - 所有预处理、特征筛选（严禁全量 `ShapRFECV`）、重采样与校准均严格置于训练折内部；
+   - 同时报告 **分层随机折（仅作上界参照）**、**Leave-One-Macro-Region-Out (`LOCO`)**、**Leave-One-Superpopulation-Out** 与 **系统发育聚类 `GroupKFold`**，并报告 **Worst-Domain AUROC**、**AUPRC**、**ECE**、**Brier** 与 Bootstrap 95% CI。
+3. **跨模态与跨区域可解释归因（回应 `HpRS` 核心代谢假设）**：
+   - 利用模态门控（`gated_film`）+ 梯度×输入归因审计“细菌基因组 vs 宿主年龄/地理”的贡献占比；
+   - 进一步在碱基/滑窗级做 Integrated Gradients / 位点遮蔽（locus occlusion），检验高归因区域是否除经典 `cagPAI`/`vacA` 外还富集于 `HpRS` 揭示的核心细胞功能（DNA 修复、翻译、代谢）及非编码启动子变异。
+
+```mermaid
+flowchart LR
+    A["HpGP Phase 1 (1,012 完整基因组) + 255 参考株"] --> B["PGAP/BLAST 毒力矩阵 (cagA/vacA/cagPAI/EPIYA)"]
+    A --> C["DNA FM 滑窗/靶向提取 (ProkBERT / DNABERT-2 / Evo 2)"]
+    D["外部有标签队列 (PMC12922380 / HpRS / BV-BRC)"] --> B
+    D --> C
+    D --> E["宿主与地理协变量 (年龄/性别/宏区域)"]
+    B --> F["缺失模态掩码 + Gated FiLM 融合"]
+    C --> F
+    E --> F
+    F --> G["LOCO / Leave-Subpop-Out / Cluster-GroupKFold"]
+    G --> H["AUROC / AUPRC / ECE / Worst-Domain + 归因审计"]
+```
+
+---
+
+## 4. 防泄漏验证方案（Leakage-Free Protocol）
+
+1. **序列与菌株去重**：基于 `Mash` / `ANI >= 99.9%` 或 `core-SNP` 距离对 HpGP 与外部临床队列（NCBI/EnteroBase）做同株/近克隆聚类（尤其防范 `PMC12922380` 与其他研究间的 BioSample/SRA 重复收录），克隆簇整体划入同一折。
+2. **严禁跨折泄漏操作**：标准化（`StandardScaler`）、缺失值插补、PCA/去批次、特征选择（如 `RFECV`）、过采样（如 `SMOTE`）和概率校准（Platt/Temperature scaling）全部封装在 `Pipeline` 或内层 CV 折内执行；当任务以 `cagA` 为目标时自动剔除所有 `cagA*` 衍生特征（已在 `virulence_tabular.py` 内置守卫）。
+3. **四层验证阶梯**：
+   - `L1 Stratified K-Fold`：仅用于与文献随机划分数字对齐（乐观上界）；
+   - `L2 GroupKFold (ANI/SNP cluster / Study ID)`：消除克隆株与测序中心批次泄漏；
+   - `L3 Leave-One-Macro-Region-Out (LOCO)`：直接评估跨大洲泛化（检验欧洲 → 东亚 / 拉美 / 非洲 / 北美掉点）；
+   - `L4 Leave-One-Superpopulation-Out`：评估未见祖先亚型（如 `hpEastAsia`, `hpAfrica1`, `hpAsia2_Ural`）上的迁移能力。
+
+### 4.1 已实测的骨架验证基线（HpGP Phase 1, `cagA` 二分类，仅用 QC/基因组长度特征）
+
+在未下载全基因组序列的情况下，利用已对齐元数据（`bases`, `cds`, `genes`, `coverage`, `busco_score`，防泄漏守卫自动剔除 `cagA_status`）验证 `LOCO` 与 `leave_subpop_out` 评估链路：
+
+| 划分协议 | 模型 | n | 总体 AUROC [95% CI] | AUPRC | ECE | 最差域 AUROC |
+|---|---|---:|---:|---:|---:|---:|
+| `stratified`（5 折随机） | `logreg` | 1,012 | **0.714** [0.678, 0.743] | 0.797 | 0.128 | 0.692 |
+| `stratified`（5 折随机） | `rf` | 1,012 | **0.701** [0.662, 0.731] | 0.810 | 0.081 | 0.657 |
+| `stratified`（5 折随机） | `hgb` | 1,012 | **0.688** [0.652, 0.717] | 0.790 | 0.107 | 0.663 |
+| `loco`（留一大洲） | `logreg` | 1,012 | **0.656** [0.618, 0.685] | 0.775 | 0.145 | 0.574 |
+| `loco`（留一大洲） | `rf` | 1,012 | **0.631** [0.592, 0.662] | 0.771 | 0.128 | **0.452** (`South_SE_Asia`) |
+| `loco`（留一大洲） | `hgb` | 1,012 | **0.600** [0.566, 0.628] | 0.736 | 0.179 | **0.464** |
+| `leave_subpop_out`（留一超种群） | `logreg` | 1,005 | **0.614** [0.577, 0.646] | 0.773 | 0.173 | **0.240** |
+| `leave_subpop_out`（留一超种群） | `rf` | 1,005 | **0.520** [0.484, 0.557] | 0.709 | 0.194 | **0.326** |
+| `leave_subpop_out`（留一超种群） | `hgb` | 1,005 | **0.491** [0.452, 0.528] | 0.671 | 0.274 | **0.326** |
+
+> 即使在 `cagA` 这样与基因组长度强相关的代理任务上，从随机划分切到 `LOCO` 仍出现 **-0.058 ~ -0.088** 的总体 AUROC 掉点，且 `rf` 在 `South_SE_Asia` 跌至 **0.452**、在 `East_Asia` 出现严重校准偏移（AUROC 0.585，**ECE = 0.459**）；切到 `leave_subpop_out` 后，`rf`/`hgb` 总体 AUROC 更是跌至接近随机（**0.520 / 0.491**），最差超种群低至 **0.240–0.326**。这直观印证了本项目强调跨大洲/跨亚型 OOD 评测与校准审计的必要性。
+>
+> **BGC 特征增量验证（M1 实测）**：将 `HpGP BGC`（antiSMASH 匹配 1,011/1,012 + GECCO 0.3 匹配 581/1,012）的 8 维特征并入 QC 后，HpGP Phase 1 `cagA` 跨大洲 `LOCO` AUROC 在三类模型上均显著跃升 **+0.111 ~ +0.134**（`logreg` `0.656 → 0.767`、`rf` `0.631 → 0.765`、`hgb` `0.600 → 0.724`，最差域均同步提升）。
+
+### 4.2 M1 实测核心发现：1,362 株真实胃癌队列跨大洲 OOD 坍塌（`HP_ML`, `PMC12922380`）
+
+在已清理对齐的 **1,362 株真实胃癌/非胃癌公开队列**（胃癌 415 / 非胃癌 947；欧洲 870、北美 282、拉美 115、亚洲 95[仅 3 例胃癌]；与 HpGP Phase 1 直接 ID 重叠 = **0**）上，采用严格折内 Pipeline（无全局特征选择与过采样泄漏）对比三种划分策略与四组特征消融（完整 36 组结果见 `outputs/m1_gc_baseline/REPORT.md`）：
+
+| 特征集 | #Feat | 模型 | `stratified` 5 折 AUROC | `leave_source_out` (EnteroBase↔NCBI) | `loco` 留一大洲 AUROC | `stratified → loco` 掉点 | `loco` 最差大洲 |
+|---|---:|---|---:|---:|---:|---:|---|
+| `virulence_11`（11 个经典毒力基因） | 11 | `hgb` | 0.542 [0.512, 0.571] | 0.514 | 0.512 [0.478, 0.545] | -0.030 | 0.506 |
+| `demographics_no_geo`（仅 Age + Sex） | 2 | `logreg` | 0.670 [0.641, 0.700] | 0.661 | **0.655** [0.624, 0.686] | **-0.015** | **0.607** |
+| `genomic_all`（全部 530 维基因组特征） | 530 | `rf` | 0.913 [0.895, 0.927] | 0.752 | **0.520** [0.482, 0.556] | **-0.393** | `Asia` 0.460 / `Europe` 0.493 |
+| `genomic_all`（全部 530 维基因组特征） | 530 | `hgb` | **0.922** [0.906, 0.935] | 0.762 | **0.539** [0.502, 0.571] | **-0.383** | `Asia` 0.380 / `Europe` 0.505 |
+| `combined_no_geo`（基因组 + Age/Sex） | 532 | `hgb` | **0.931** [0.916, 0.942] | 0.780 | **0.595** [0.562, 0.623] | **-0.336** | `Asia` 0.373 / `Europe` 0.576 |
+
+> **关键科学洞察（直接支撑本研究核心动机）**：
+> 1. **经典 11 个毒力基因单用接近随机（AUROC 0.524–0.542）**，说明仅靠 `cagA`/`vacAs1m1`/`babA2` 等二值存在性远不足以支撑跨队列胃癌风险分层；
+> 2. **文献 `~0.93–0.95` 高分存在严重域内捷径依赖**：530 维人工序列描述符 + 变异计数在 5 折随机划分下可达 **0.922**（加人口学 **0.931**），但一旦进入 **Leave-One-Continent-Out (`loco`)**，纯基因组模型**暴跌 -0.383 ~ -0.393 至 0.520–0.539（欧洲 0.493–0.505、亚洲 0.380–0.460）**，甚至**显著劣于仅用 `Age + Sex` 的逻辑回归（0.655）**；
+> 3. **跨库验证（`leave_source_out`）仍维持 0.762–0.780**：说明 `loco` 坍塌并非 EnteroBase vs NCBI 测序/组装库差异主导，而是**地理/系统发育谱系偏移（phylogenetic shortcut）**主导。这为下一阶段引入 **HpGP 全球无监督基因组基础模型预训练 + 谱系解耦/不变表示 + 亚洲队列（`HpRS` `PRJNA1419121`）补充** 提供了无可辩驳的实证立论。
+
+---
+
+## 5. 算力与存储评估（本机 vs OpenI 启智社区）
+
+| 维度 | 本机（实测） | OpenI 启智社区（推荐主力） |
+|---|---|---|
+| 硬件 | Apple M1 Pro, 8 核 CPU, **16 GiB RAM**, MPS | NVIDIA V100 (32GB) / A100 (40/80GB) 或昇腾 910B |
+| 可用磁盘 | 460 GiB SSD，**仅剩 ~21 GiB（95% 已用）** | 云端 scratch ≥100 GB（推荐存放压缩包+解压+嵌入） |
+| 数据解压体量 | Raw 3.34 GB + 解压 ~8–12 GB + 嵌入 ~1–3 GB（总需求 **15–25 GB**，本机极其紧张） | 充足 |
+| 适用任务 | 元数据对齐、表格基线（LR/RF/HGB）、`pytest`、基于预计算嵌入的小型融合 MLP 训练与画图 | 大文件下载解压、PGAP/Prokka/BLAST 毒力矩阵提取、DNA FM 推理与 LoRA 微调 |
+| 推荐 FM 选型 | 仅 `mock` 冒烟 | **首选 `ProkBERT` / `DNABERT-2` (FP16/BF16)**（V100/A100 与昇腾兼容性最好）；**进阶 `Evo 2 7B`**（仅限 NVIDIA A100/H100 CUDA） |
+
+**推理预算估算（HpGP Phase 1 = 1,012 株 ≈ 1.654 Gbp）**：
+- **靶向位点快速筛选模式**（`cagPAI` ~40 kb + `vacA` ~4 kb + 30–50 个核心/毒力位点 ≈ 150 kb/株，window=4,096 / stride=2,048）：约 **75k 窗口**，单卡 A100 推理 `DNABERT-2` / `ProkBERT` 仅需 **分钟级**；
+- **全基因组滑窗模式**（1.654 Gbp，window=4,096 / stride=2,048）：约 **810k 窗口**（含 255 参考株约 **1.01M 窗口**），`float16` 768 维窗口嵌入约 **1.24–1.55 GB**；单卡 A100 上 `DNABERT-2` / `ProkBERT` 可在 **< 1 小时内**完成全量冻结提取；
+- **蛋白级互补路线（类 BacFormer）**：1,012 株 × ~1,520 CDS ≈ **1.54M 蛋白**（压缩包已自带 PGAP 注释），单卡 A100 上用 `ESM-2 35M/150M` 一次提取即可构建基因顺序图/Transformer 输入。
+
+---
+
+## 6. 里程碑路线图（Next Steps）
+
+1. **M1（本机立即可做，零大文件）**：拉取 `HP_ML` (`10.5281/zenodo.17085927`, 36.59 MB) 和 `HpGP BGC` (`10.5281/zenodo.17238226`, 0.19 MB)，核查 1,363 株外部临床队列与 HpGP Phase 1 的 BioSample 重叠率与地理分布，完成真实胃癌结局标签对齐。
+2. **M2（OpenI / 外置大盘确认后）**：执行 `scripts/download_genomes.sh --execute`，解压提取 **完整毒力矩阵**（`vacA s/i/m`, `babA2`, `sabA`, `oipA`, `dupA`, `cagPAI`, EPIYA）以及 **ANI/SNP 系统发育簇 ID**。
+3. **M3（Baseline 基准建立）**：在外部 GC 队列（1,363 株 + `HpRS` 可得子集）与 HpGP 毒力/亚型任务上跑通 LR / RF / HGB / XGBoost / LightGBM 基线，定量复现 `PMC12922380` 随机划分与 `LOCO` 跨大洲掉点曲线。
+4. **M4（DNA FM + 融合与归因）**：在 OpenI 上完成 `ProkBERT` & `DNABERT-2`（靶向位点 vs 全基因组）表征提取，接入 `MultimodalFusionNet` 并对比 `concat` vs `gated_film` vs 谱系去混淆目标；输出跨大洲 Worst-Domain AUROC 提升与位点级可解释归因报告。
+5. **M5（临床协作与进阶验证）**：视资源评估 `Evo 2 7B` 与 `ESM-2` 蛋白序列表征增量，并同步跟进 HpGP 联盟（`NCT02788214`）临床随访元数据申请。

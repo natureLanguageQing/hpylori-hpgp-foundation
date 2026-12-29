@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+
+# Large or downloaded raw/interim data & outputs (fetched/generated on GitHub Actions)
+data/raw/*.tar.gz
+data/raw/*.zip
+data/raw/genomes/
+data/raw/external/
+data/raw/metadata/ncbi_biosample_sample100.xml
+data/raw/metadata/ncbi_bioproject_PRJNA529500.xml
+data/interim/
+data/processed/
+outputs/
+*.log
+
+# OS
+.DS_Store

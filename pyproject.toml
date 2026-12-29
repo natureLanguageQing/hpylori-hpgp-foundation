@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hpgp-foundation"
+version = "0.1.0"
+description = "HpGP global Helicobacter pylori genome foundation model, virulence subtyping, and cross-continent OOD gastric cancer outcome prediction scaffold."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.10",
+    "scikit-learn>=1.3",
+    "openpyxl>=3.1",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+gbdt = [
+    "xgboost>=2.0",
+    "lightgbm>=4.0",
+    "shap>=0.44",
+]
+fm = [
+    "torch>=2.1",
+    "transformers>=4.40",
+]
+dev = [
+    "pytest>=7.4",
+    "matplotlib>=3.7",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,71 @@
+seed: 42
+
+paths:
+  aligned_metadata: "data/interim/hpgp_phase1_aligned.tsv"
+  refs_metadata: "data/interim/hpgp_255_refs.tsv"
+  output_dir: "outputs/baseline_run"
+
+tabular_baseline:
+  task: "caga_binary"  # choices: caga_binary, caga_3class, subpopulation, gastric_cancer (requires external labeled cohort)
+  models:
+    - "logreg"
+    - "rf"
+    - "hgb"
+    # Optional when installed:
+    # - "xgboost"
+    # - "lightgbm"
+  virulence_features:
+    - "cagA_status_num"
+    - "vacA_s1"
+    - "vacA_i1"
+    - "vacA_m1"
+    - "babA2"
+    - "sabA"
+    - "oipA_on"
+    - "dupA"
+    - "cagPAI_intact_frac"
+    - "epiya_d_count"
+    - "epiya_c_count"
+  genome_qc_features:
+    - "bases"
+    - "cds"
+    - "genes"
+    - "gc_content"
+    - "busco_score"
+  host_geo_features:
+    - "host_age"
+    - "host_sex"
+    - "macro_region"
+  drop_leakage_columns:
+    - "cagA_status_num"  # auto-dropped when task targets cagA
+  use_class_weight: true
+  calibrate: true
+
+dna_fm:
+  backend: "mock"  # choices: mock, dnabert2, prokbert, hyenadna, evo2
+  model_name: "zhihan1996/DNABERT-2-117M"
+  window_size: 4096
+  stride: 2048
+  max_windows_per_genome: 64
+  pooling: "mean_max"  # choices: mean, mean_max, cls
+  batch_size: 4
+  precision: "fp16"
+  device: "auto"  # auto -> cuda / mps / cpu
+
+multimodal_fusion:
+  dna_dim: 256
+  virulence_dim: 16
+  host_geo_dim: 16
+  hidden_dim: 128
+  dropout: 0.2
+  fusion_type: "gated_film"  # choices: concat, gated_film
+  num_classes: 2
+  lr: 0.001
+  weight_decay: 0.01
+  epochs: 30
+  batch_size: 32
+
+evaluation:
+  split_strategy: "loco"  # choices: stratified, loco (leave-one-macro-region-out), leave_subpop_out, group_kfold
+  n_bootstrap: 500
+  ece_bins: 10

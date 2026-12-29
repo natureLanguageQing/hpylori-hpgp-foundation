@@ -1,0 +1,90 @@
+# Verified HpGP Phase 1 & related public dataset manifest
+# Audited via Zenodo REST API and NCBI E-utilities on 2026-12-29
+
+zenodo_hpgp_phase1:
+  record_id: "10048320"
+  version_doi: "10.5281/zenodo.10048320"
+  concept_record_id: "10048270"
+  concept_doi: "10.5281/zenodo.10048270"  # 302 redirects to record 10048320
+  publication_date: "2023-12-11"
+  license: "cc-by-4.0"
+  total_bytes: 3334660358
+  total_gb_decimal: 3.335
+  total_gib_binary: 3.106
+  citation: "Thorell et al., Nature Communications 14:8184 (2023), doi:10.1038/s41467-023-43562-y"
+  files:
+    - key: "Thorell_and_Munoz-Ramirez_et al_HpGP Genomes.xlsx"
+      local_name: "Thorell_and_Munoz-Ramirez_et_al_HpGP_Genomes.xlsx"
+      url: "https://zenodo.org/api/records/10048320/files/Thorell_and_Munoz-Ramirez_et%20al_HpGP%20Genomes.xlsx/content"
+      size_bytes: 94999
+      md5: "0514239bdbaba7e55a77dc37993bba0b"
+      tier: "lightweight_metadata"
+      downloaded_by_default: true
+    - key: "Supplementary_Data_2_255_refs.xlsx"
+      local_name: "Supplementary_Data_2_255_refs.xlsx"
+      url: "https://zenodo.org/api/records/10048320/files/Supplementary_Data_2_255_refs.xlsx/content"
+      size_bytes: 24280
+      md5: "d098c20319765e399b49f37a7fe0c0c1"
+      tier: "lightweight_metadata"
+      downloaded_by_default: true
+    - key: "255_refs_prokka.tar.gz"
+      local_name: "255_refs_prokka.tar.gz"
+      url: "https://zenodo.org/api/records/10048320/files/255_refs_prokka.tar.gz/content"
+      size_bytes: 759761942
+      md5: "8273cedb31a5eb2340c5a82729e7f12a"
+      tier: "genome_archive"
+      downloaded_by_default: false
+    - key: "HpGP-1012set-ncbi.tar.gz"
+      local_name: "HpGP-1012set-ncbi.tar.gz"
+      url: "https://zenodo.org/api/records/10048320/files/HpGP-1012set-ncbi.tar.gz/content"
+      size_bytes: 2574779137
+      md5: "ffa0c622a809d446820622437fd14778"
+      tier: "genome_archive_gt_2gb"
+      downloaded_by_default: false
+
+ncbi_bioproject:
+  accession: "PRJNA529500"
+  uid: "529500"
+  linked_biosamples_audited: 1240
+  assemblies_audited: 1017
+  nuccore_audited: 1012
+  sra_runs_audited: 0
+  phase1_overlap_count: 1012
+  non_phase1_biosamples_count: 228
+  label_audit:
+    phase1_host_disease_non_missing: 0
+    all_prjna529500_host_disease_non_missing: 24
+    all_prjna529500_host_disease_breakdown:
+      Gastritis: 9
+      Health: 9
+      Stomach neoplasm: 3
+      Duodenal Ulcer: 2
+      Gastric cancer: 1
+    all_prjna529500_host_age_non_missing: 6
+    all_prjna529500_host_sex_non_missing: 0
+
+related_public_resources:
+  - name: "HpGP/Code-and-Data v1.0"
+    doi: "10.5281/zenodo.8381170"
+    size_mb: 82.44
+    md5: "cff62ce4b0c78b366c64e66b0eef5747"
+    notes: "Publication analysis scripts & supplementary inputs for Thorell et al. 2023"
+  - name: "HpGP BGC results tables v1.1.1"
+    doi: "10.5281/zenodo.17238226"
+    size_mb: 0.19
+    md5: "01594fbebb3f0b149156f03b6f59f335"
+    notes: "Biosynthetic gene cluster tables derived from HpGP"
+  - name: "HP_ML v1.0.2 (Narasimhan et al. 2026)"
+    doi: "10.5281/zenodo.17085927"
+    size_mb: 36.59
+    md5: "e64a4fe24e139738a3b5e5916456c8a5"
+    notes: "External public GC vs non-GC ML pipeline (PMC12922380; 1,363 NCBI+EnteroBase genomes; downloaded locally in M1)"
+  - name: "HpRS (Song et al. 2026, PNAS)"
+    doi: "10.1073/pnas.2603926123"
+    github: "https://github.com/ayasxla15-star/HpRS"
+    bioproject: "PRJNA1419121"
+    notes: "528 Correa cascade H. pylori genomes (NAG/AG/IM/GC); candidate Asian/hospital clinical cohort for M2+"
+  - name: "H. pylori RNA island pangenome (2026)"
+    doi: "10.5281/zenodo.23997586"
+    size_mb: 23795.76
+    notes: "Very large (~23.8 GB); do not download locally"

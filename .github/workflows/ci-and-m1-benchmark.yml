@@ -1,0 +1,61 @@
+name: CI & M1 GC OOD Benchmark
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      run_full_m1:
+        description: "Run full 36+ model M1 GC OOD benchmark (with XGBoost + LightGBM)"
+        required: false
+        default: "true"
+        type: string
+
+jobs:
+  test-and-m1:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies (including xgboost, lightgbm, torch-cpu)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[gbdt,dev]"
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+
+      - name: Verify HpGP Phase 1 metadata alignment
+        run: |
+          python scripts/verify_and_fetch_metadata.py
+
+      - name: Fetch external lightweight bundles (HP_ML + HpGP BGC)
+        run: |
+          python scripts/fetch_external_bundles.py
+          python scripts/prepare_external_cohorts.py
+
+      - name: Run smoke test suite
+        run: |
+          PYTHONPATH=src pytest -v
+
+      - name: Run M1 GC vs non-GC OOD benchmark (with XGBoost & LightGBM)
+        if: ${{ github.event_name == 'push' || inputs.run_full_m1 == 'true' }}
+        run: |
+          python scripts/run_gc_baseline.py --n-bootstrap 300 --include-optional
+          cat outputs/m1_gc_baseline/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload M1 benchmark artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m1-gc-ood-benchmark
+          path: |
+            data/interim/metadata_audit_summary.json
+            data/interim/external_cohort_audit.json
+            outputs/m1_gc_baseline/
+          retention-days: 30
