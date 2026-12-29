@@ -15,11 +15,13 @@ on:
       - "scripts/m4b_perlocus_full554.py"
       - "scripts/m5_sparse_locus_fusion.py"
       - "scripts/m6_dna_vs_protein_fm.py"
+      - "scripts/render_video.py"
       - "scripts/run_openi_gpu.sh"
       - ".github/workflows/m4a-locus-dna-fm.yml"
       - ".github/workflows/m4b-perlocus-full554.yml"
       - ".github/workflows/m5-sparse-locus-fusion.yml"
       - ".github/workflows/m6-dna-vs-protein-fm.yml"
+      - ".github/workflows/render-video.yml"
   workflow_dispatch:
     inputs:
       run_full_m1:
