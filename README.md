@@ -9,6 +9,7 @@
 
 - **科研全链路深度复盘（方法 → 坑点 → 现象 → 推导 → 架构进化，强烈推荐先看！）**：**[METHODOLOGY_AND_STORY.md](METHODOLOGY_AND_STORY.md)**
 - 完整手把手复现教程（零基础、支持纯 GitHub 网页免费跑 & 本地/OpenI 命令行跑）：**[TUTORIAL.md](TUTORIAL.md)**
+- 官方技术分享视频制作脚本（7 分钟逐字口播 + 分镜 + 封面方案 + 剪辑素材表）：**[VIDEO_PRODUCTION_SCRIPT.md](VIDEO_PRODUCTION_SCRIPT.md)**
 - 完整实验记录本（含 5 幕科研避坑教学主线与每一步 GitHub Actions Run 溯源）：[EXPERIMENT_LOG.md](EXPERIMENT_LOG.md)
 - 完整研究方案与近两年文献综述（`HpGP` / `PMC12922380` / `HpRS` / `DNABERT-2` / `ProkBERT` / `Evo 2` / `BacFormer`）：[RESEARCH_PLAN.md](RESEARCH_PLAN.md)
 
@@ -79,7 +80,7 @@ hpylori-hpgp-foundation/
 
 ## 手把手复现指南（两种方式任选，完整排错与代码导读见 [TUTORIAL.md](TUTORIAL.md)）
 
-### 方式 A：零配置、不花钱、不用自己电脑（推荐给学弟学妹！）
+### 方式 A：零配置、不花钱、不用自己电脑（推荐快速体验！）
 
 直接用 GitHub 免费云端服务器（4 核 CPU / 16 GB RAM）一键跑完全套 M1–M6：
 1. 点击本页右上角 **Fork** 到你自己的 GitHub 账号；
@@ -126,7 +127,7 @@ python scripts/m6_dna_vs_protein_fm.py \
 
 ## 数据、文献与机构致谢
 
-- **研究与开源支持**：本项目由 **贝能达医养康研究院** 发起并开源维护，面向科研协作与青年学者/学弟学妹的转化医学 AI 教学实践。
+- **研究与开源支持**：本项目由 **贝能达医养康研究院** 发起并开源维护，面向转化医学 AI 与微生物基因组学领域的科研同行与开发者开放复现。
 - Thorell et al., *Nature Communications* 14:8184 (2023), `doi:10.1038/s41467-023-43562-y`, Zenodo `10.5281/zenodo.10048320`, NCBI `PRJNA529500`
 - Narasimhan et al., *BMC Gastroenterology* (2026), `doi:10.1186/s12876-025-04595-3` (`PMC12922380`), `HP_ML` Zenodo `10.5281/zenodo.17085927`
 - Song et al., *PNAS* 123(24) (2026), `doi:10.1073/pnas.2603926123` (`HpRS`, `PRJNA1419121`)
