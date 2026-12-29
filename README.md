@@ -47,17 +47,26 @@
 
 ![M6 DNA FM vs Protein LM](docs/figures/fig6_m6_dna_vs_protein_fm.png)
 
+### 5. `ESM-2` 缩放定律（`8M → 35M → 150M`）与 6 蛋白校准集成（M7，最差大洲突破 `0.663`、AUPRC `0.491`）
+
+在 553 株 NCBI 基因组的 6 个核心蛋白上验证 `ESM-2 8M → 35M → 150M` 缩放曲线，揭示**小样本跨大洲 OOD 倒 U 型规律**：
+- **单基因新纪录**：高多态黏附素 **`hopQI` 在 `ESM-2-150M` 达 LOCO `0.630 [0.581, 0.678]`（AUPRC `0.471`）**；而保守修复酶 `mutY`/`nth` 在 `35M` 见顶、`150M` 回落；
+- **多蛋白 `35M` 甜蜜点（全项目最差大洲新纪录）**：`esm235m_6prot_mutspec_demo` (`logreg_l2`) 达 Overall **0.671** / AUPRC **0.484** / **Worst Continent `0.663`**（四大洲全部 ≥ 0.663，较 530 维最差域 `0.250` **+0.413**）；
+- **校准软投票集成（`LR + RF + HGB`）**：`ensemble_35m_6prot_demo` 达 **ECE `0.079` / Macro `0.696` / Worst `0.641`**；`ensemble_hybrid_35m_150m_prok` 创全项目最高 **AUPRC = `0.491`**（亚洲 AUROC **0.808** / AUPRC **0.697**）。
+
+![M7 ESM-2 Scaling Law](docs/figures/fig7_m7_esm2_scaling_law.png)
+
 ---
 
 ## 目录结构
 
 ```text
 hpylori-hpgp-foundation/
-├── .github/workflows/               # M1–M5 全链路云端可复现 GitHub Actions
+├── .github/workflows/               # M1–M7 全链路云端可复现 GitHub Actions
 ├── configs/
 │   ├── dataset_manifest.yaml        # 已核实的 Zenodo/NCBI DOI、MD5 与标签审计
 │   └── baseline.yaml                # 模型与评测默认配置
-├── docs/figures/                    # 5 张 300 DPI 高清结果图
+├── docs/figures/                    # 7 张 300 DPI 高清结果图
 ├── data/raw/metadata/               # 轻量公开元数据表 (<430 KB，MD5 已校验)
 ├── scripts/
 │   ├── verify_and_fetch_metadata.py # HpGP Phase 1 与 NCBI PRJNA529500 对齐审计
@@ -69,6 +78,8 @@ hpylori-hpgp-foundation/
 │   ├── m4a_locus_dna_fm.py          # M4a: 200 株靶向位点 DNA FM + MultimodalFusionNet
 │   ├── m4b_perlocus_full554.py      # M4b: 全量 553 株逐位点 ProkBERT 归因与出图
 │   ├── m5_sparse_locus_fusion.py    # M5: 嵌套选位点 + 稀疏机制融合 + 注意力门控网络
+│   ├── m6_dna_vs_protein_fm.py      # M6: DNA FM (ProkBERT) vs 蛋白 LM (ESM-2-35M) 对决
+│   ├── m7_esm2_scaling_law.py       # M7: ESM-2 8M→35M→150M 缩放定律与 6 蛋白校准集成
 │   ├── download_genomes.sh          # HpGP >2 GB 全基因组安全下载脚本（默认 dry-run）
 │   └── run_openi_gpu.sh             # OpenI / GPU 节点一键全量启动脚本
 ├── src/hpgp/                        # 可复用 Python 包（schema / baselines / models / eval）
@@ -92,6 +103,7 @@ hpylori-hpgp-foundation/
    - `M4b Full-554 Per-Locus ProkBERT Attribution & Figures`（约 28 分钟，下载 553 株基因组并出 `fig1–fig3`；跑完记下 URL 末尾的 **Run ID**）
    - `M5 Sparse-Locus & Attention Fusion LOCO`（填入你的 M4b Run ID，约 5 分钟，出 `fig4–fig5`）
    - `M6 DNA FM vs Protein LM (ESM-2) & HpRS Audit`（填入你的 M4b Run ID，约 14 分钟，出 `fig6`）
+   - `M7 ESM-2 Scaling Law (8M/35M/150M) & Calibrated Ensemble`（填入你的 M4b 与 M6 Run ID，约 54 分钟，出 `fig7`）
 4. 每次运行完成后，在页面 **Summary** 直接看表格，在底部 **Artifacts** 一键下载全部报告与 300 DPI 高清图！
 
 ### 方式 B：本机 / Linux 服务器 / OpenI 命令行逐步骤复现

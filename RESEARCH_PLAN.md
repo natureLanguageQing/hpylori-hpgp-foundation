@@ -233,6 +233,21 @@ flowchart LR
   - `hybrid_dna_prot_mutspec_demo` (`rf`)：**Macro `0.712`**（历史最高）、**Worst `0.633`**、**ECE `0.085`**；纯细菌 `hybrid_dna_prot_mutspec` (`rf`) 亦达 **Macro `0.681` / Worst `0.613` / ECE `0.088`**。
 - **`PRJNA1419121` (`HpRS`) 审计**：关联 60 株中国 Correa 癌前病变 BioSample（NAG 20 / AG 20 / IM 20），适合作为下一阶段癌前级联外部队列。
 
+### 4.9 M7 云端实测（GitHub Actions, Run `52564806819`）：`ESM-2` 缩放定律（`8M → 35M → 150M`）发现小样本 OOD 倒 U 型甜蜜点，最差大洲升至 `0.663`
+
+在全量 553 株 NCBI 基因组的 6 个核心蛋白（`hopQII`, `hopQI`, `mutY_HP0142`, `nth_HP0585`, `cagA`, `vacAs1m1`）上系统评测 **`ESM-2 8M → 35M → 150M`** 缩放定律与 6 蛋白校准软投票集成（`LR + RF + HGB`，54 分 20 秒，完整报告与 `fig7_m7_esm2_scaling_law.png` 见 `outputs/gh_artifacts/m7/`）：
+
+- **单蛋白缩放分化（高多态黏附素 vs 保守修复酶）**：
+  - **`hopQI`** 单调跃升并创**全项目单基因新高**：`8M 0.564 → 35M 0.586 → 150M 0.630 [0.581, 0.678]`（AUPRC **`0.471`**、Worst `0.562`）；`vacAs1m1` 亦在 `150M` 见顶（`0.562 → 0.548 → 0.576`，Macro `0.635`）；
+  - `hopQII` 在 `35M` 饱和（`0.546 → 0.600 → 0.598`）；而保守的 8-oxoG 修复酶 `mutY_HP0142`（`0.513 → 0.538 → 0.503`）与 `nth_HP0585`（`0.531 → 0.537 → 0.497`）在 **`35M` 达到峰值、`150M` 回落**。
+- **多蛋白 OOD 倒 U 型定律（`35M` 为 `n=553` 最佳甜蜜点）**：
+  - `3prot_only` (`logreg_l2`)：`8M 0.578 → 35M 0.626 → 150M 0.594`；
+  - `esm235m_6prot_mutspec_demo` (`logreg_l2`)：Overall **`0.671`** `[0.628, 0.719]`、AUPRC `0.484`、Macro `0.678`、**Worst Continent `Europe` = `0.663`（创全项目最差大洲最高纪录，四大洲全部 ≥ 0.663，较 530 维最差域 `0.250` 累计提升 +0.413！）**；
+  - 相反，`esm2150m_6prot_mutspec_demo` 回落至 `0.614`（`Asia` `0.410`，`North_America` 达 `0.732`），表明 `150M` 的 640 维高容量表征在 `n≈400` 训练折上开始过拟合大洲内细粒度谱系特征。
+- **校准软投票集成（`LR + RF + HGB`）**：
+  - `ensemble_35m_6prot_demo`：Overall **`0.669`** `[0.628, 0.712]`、AUPRC `0.466`、**ECE `0.079`**（极佳概率校准）、**Macro `0.696`**、**Worst `0.641`**（`Asia` 0.763 / `North_America` 0.713 / `Europe` 0.666 / `Latin_America` 0.641）；
+  - `ensemble_hybrid_35m_150m_prok`：Overall **`0.663`**、**创全项目最高 AUPRC = `0.491`**、ECE `0.101`、Macro `0.686`、Worst `0.609`（`Asia` AUROC **`0.808`** / AUPRC **`0.697`** / F1 **`0.571`**）。
+
 ---
 
 ## 5. 算力与存储评估（本机 vs OpenI 启智社区）

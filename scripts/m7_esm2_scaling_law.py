@@ -148,10 +148,16 @@ def make_m7_figure(fig_dir: Path, scaling_rows: list[dict], results: list[dict])
     ax1.plot(x_s, best_auroc("6prot_mutspec_demo"), marker="^", linewidth=2.4, color="#dc2626", label="6 Proteins + MutSpec + Age/Sex")
     ax1.plot(x_s, best_auroc("6prot_mutspec_demo", "macro_domain_auroc"), marker="D", linewidth=2.0, linestyle="--", color="#10b981", label="6P+MS+Demo (Macro Continent)")
     ax1.axhline(0.50, color="#9ca3af", linestyle=":", linewidth=1.1)
-    for vals, dy in [(best_auroc("3prot_only"), -0.028), (best_auroc("6prot_mutspec_demo"), 0.015)]:
-        for xi, v in zip(x_s, vals):
-            if np.isfinite(v):
-                ax1.text(xi, v + dy, f"{v:.3f}", ha="center", fontsize=9, fontweight="bold")
+    for xi, v in zip(x_s, best_auroc("3prot_only")):
+        if np.isfinite(v):
+            ax1.text(xi, v - 0.028 if xi != 1 else v + 0.012, f"{v:.3f}", ha="center", fontsize=8.8, fontweight="bold", color="#1d4ed8")
+    for xi, v in zip(x_s, best_auroc("6prot_mutspec_demo")):
+        if np.isfinite(v):
+            dy = -0.024 if xi == 1 else 0.014
+            ax1.text(xi, v + dy, f"{v:.3f}", ha="center", fontsize=8.8, fontweight="bold", color="#b91c1c")
+    for xi, v in zip(x_s, best_auroc("6prot_mutspec_demo", "macro_domain_auroc")):
+        if np.isfinite(v) and xi == 1:
+            ax1.text(xi, v + 0.014, f"{v:.3f}", ha="center", fontsize=8.8, fontweight="bold", color="#047857")
     ax1.set_xticks(x_s)
     ax1.set_xticklabels(["ESM-2 8M\n(6 layers)", "ESM-2 35M\n(12 layers)", "ESM-2 150M\n(30 layers)"])
     ax1.set_ylim(0.45, 0.80)
@@ -170,7 +176,7 @@ def make_m7_figure(fig_dir: Path, scaling_rows: list[dict], results: list[dict])
         ("esm28m_6prot_mutspec_demo", "ESM-2 8M\n6P+MS+Demo"),
         ("esm235m_6prot_mutspec_demo", "ESM-2 35M\n6P+MS+Demo"),
         ("esm2150m_6prot_mutspec_demo", "ESM-2 150M\n6P+MS+Demo"),
-        ("ensemble_150m_6prot_demo", "Ensemble\n150M 6P"),
+        ("ensemble_35m_6prot_demo", "Ensemble\n35M 6P"),
         ("ensemble_hybrid_35m_150m_prok", "Hybrid Ensemble\nProk+35M+150M"),
     ]
     lbls, ov, mac, wst = [], [], [], []
@@ -190,7 +196,7 @@ def make_m7_figure(fig_dir: Path, scaling_rows: list[dict], results: list[dict])
         ax2.text(x2[i] - w, ov[i] + 0.01, f"{ov[i]:.3f}", ha="center", fontsize=8, fontweight="bold")
         ax2.text(x2[i], mac[i] + 0.01, f"{mac[i]:.2f}", ha="center", fontsize=8)
         ax2.text(x2[i] + w, wst[i] + 0.01, f"{wst[i]:.2f}", ha="center", fontsize=8)
-    ax2.set_ylim(0.45, 0.84)
+    ax2.set_ylim(0.35, 0.84)
     ax2.set_xticks(x2)
     ax2.set_xticklabels(lbls, fontsize=8.5)
     ax2.set_ylabel("Strict LOCO AUROC")
