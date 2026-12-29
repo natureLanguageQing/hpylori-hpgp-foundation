@@ -9,6 +9,9 @@ on:
       - ".github/workflows/m3-hprs-and-mutspec.yml"
       - "scripts/diagnose_and_deconfound.py"
       - "scripts/m3_hprs_and_mutspec.py"
+      - "scripts/m4a_locus_dna_fm.py"
+      - "scripts/run_openi_gpu.sh"
+      - ".github/workflows/m4a-locus-dna-fm.yml"
   workflow_dispatch:
     inputs:
       run_full_m1:

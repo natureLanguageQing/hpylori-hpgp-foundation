@@ -1,0 +1,67 @@
+name: M4a Targeted-Locus DNA FM & Fusion LOCO
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_genomes:
+        description: "Max stratified NCBI assemblies to download & embed (default 200; 554 = all NCBI)"
+        required: false
+        default: "200"
+        type: string
+      model_id:
+        description: "HuggingFace DNA Foundation Model ID"
+        required: false
+        default: "InstaDeepAI/nucleotide-transformer-v2-50m-multi-species"
+        type: string
+
+jobs:
+  m4a-locus-fm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system bioinformatics tools (blastn + NCBI datasets CLI)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ncbi-blast+
+          curl -sSL https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets -o /tmp/datasets
+          chmod +x /tmp/datasets
+          sudo mv /tmp/datasets /usr/local/bin/datasets
+          datasets --version
+          blastn -version | head -n 2
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies (torch-cpu + transformers + gbdt)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[gbdt,dev]"
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install "transformers>=4.44,<5" einops
+
+      - name: Prepare HpGP & HP_ML external cohort metadata
+        run: |
+          python scripts/verify_and_fetch_metadata.py
+          python scripts/fetch_external_bundles.py
+          python scripts/prepare_external_cohorts.py
+
+      - name: Run M4a targeted-locus DNA FM extraction & MultimodalFusionNet LOCO benchmark
+        run: |
+          python scripts/m4a_locus_dna_fm.py \
+            --max-genomes "${{ inputs.max_genomes || '200' }}" \
+            --model-id "${{ inputs.model_id || 'InstaDeepAI/nucleotide-transformer-v2-50m-multi-species' }}" \
+            --n-bootstrap 300
+          cat outputs/m4a_locus_fm/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload M4a DNA FM artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m4a-locus-dna-fm-report
+          path: outputs/m4a_locus_fm/
+          retention-days: 30

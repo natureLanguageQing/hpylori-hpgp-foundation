@@ -169,6 +169,18 @@ flowchart LR
 
 > **方法学闭环结论**：仅在全基因组平均的 k-mer / Z-curve / 汇总变异计数表上做算法级域泛化（RankNorm / 不变特征筛选 / GroupDRO / DANN-GRL）**无法突破 LOCO ~0.55 天花板**；必须转向 **位点级（locus-resolved）序列与基因组基础模型表征**（`ProkBERT`/`DNABERT-2`/`Evo 2` 聚焦功能位点与 DNA 修复通路）并引入亚洲临床队列（`HpRS` `PRJNA1419121`）。
 
+### 4.4 M3 云端实测（GitHub Actions, Run `52529801423`）：`HpRS` 审计与谱系不变突变谱突破
+
+1. **`HpRS` (*PNAS* 2026) 公开可得性审计**：
+   - `github.com/ayasxla15-star/HpRS` 仅含 9 个 R/Shell 分析脚本（无数据表/元数据表）；
+   - NCBI `PRJNA1419121` 现关联 **180 个 BioSample**（`sra: 0`, `assembly: 0`），后续可提取这 180 个 BioSample 的 `host_disease` 并结合 BV-BRC 补充亚洲胃癌样本。
+2. **8-oxoG 氧化损伤占比 `(G>T + C>A)/total_subs` 跨 4 大洲同向升高**：
+   - `Asia` `0.0476 → 0.0556`、`Europe` `0.0476 → 0.0478`、`Latin_America` `0.0468 → 0.0477`、`North_America` `0.0469 → 0.0473`。
+3. **仅 26 维“归一化突变谱 + 11 毒力基因”（`mutspec_plus_vir11`, `logreg`）在 `LOCO` 全面反超 530 维全基因组模型**：
+   - 纯基因组 `LOCO`：**Overall `0.550`**（`logreg` 较 `genomic_all_530` `0.451` 提升 **+0.099**）、**Macro Domain AUROC `0.649`**（较 530 维最佳 `rf` `0.550` 提升 **+0.099**）、**Worst Domain `0.537`**（较 `xgboost` `0.330` / `rf` `0.478` 提升 **+0.059 ~ +0.207**）；
+   - 联合 `Age + Sex`（`mutspec_plus_age_sex`, 17 维, `logreg`）：**Overall `0.644`**（较 `combined_no_geo_532` 最佳 `xgboost` `0.594` 提升 **+0.050**）、**Macro `0.663`**、**Worst Domain `0.599`**（较 532 维最佳 `0.493` 提升 **+0.106**）。
+   - 同时，纯细菌特征 `LOCO` Overall 仍停留在 `0.550`（Macro `0.649`），进一步锁定 **M4 阶段（位点级序列提取 + `ProkBERT`/`DNABERT-2` 基因组基础模型表征）** 为下一代性能跃升的唯一主线。
+
 ---
 
 ## 5. 算力与存储评估（本机 vs OpenI 启智社区）
