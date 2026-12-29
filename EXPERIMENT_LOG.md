@@ -1,0 +1,37 @@
+# 实验记录本（视频与教学素材总账）
+
+> 项目：**幽门螺杆菌全球基因组队列（HpGP）→ 毒力分型、基因组基础模型与跨大洲 OOD 胃癌结局预测**  
+> GitHub 仓库：https://github.com/natureLanguageQing/hpylori-hpgp-foundation  
+> 记录原则：**所有实验编号、Run ID、样本量、指标与坑点全部来自真实运行日志，方便直接转化为科研教学视频分镜与 PPT**。
+
+---
+
+## 视频故事主线建议（给学弟学妹的 5 幕科研避坑课）
+
+1. **第一幕（M0 数据核查避坑）**：别一上来就 `wget` 3.34 GB！先查 Zenodo API 和 NCBI BioSample——发现 HpGP Phase 1 公开表里**根本没有胃癌标签（0 / 1,012）**，果断切换“双阶段架构”。
+2. **第二幕（M1 戳破 0.95 AUROC 泡沫）**：在 1,362 株真实胃癌队列（`PMC12922380`）上复现了 **0.934** 的随机划分高分，但只要换成 **留一大洲（LOCO）**，纯基因组模型瞬间暴跌到 **0.548**（亚洲跌至 **0.330**）——甚至不如只用年龄+性别（**0.655**）！
+3. **第三幕（M2 抓出“辛普森悖论”真凶）**：用 ANOVA F 检验抓出模型偷懒背诵的地理谱系捷径（`missense_variant` F=710.8），并证明常规域泛化算法（RankNorm / 不变特征筛选 / GroupDRO / DANN-GRL）**全部救不了全基因组汇总表**；但意外挖出跨 4 大洲 100% 同向的 **8-oxoG 氧化 DNA 损伤突变谱（`G>T`, `C>A`）**。
+4. **第四幕（M3 生物学先验反杀）**：仅用 **26 维**归一化突变谱 + 11 经典毒力基因，在 LOCO 宏平均 AUROC 上从 **0.550 → 0.649（+0.099）**，全面反超 530 维人工表！
+5. **第五幕（M4a & M4b 真实原核 DNA 基础模型落地）**：在 GitHub Actions 上零本地算力跑通真实原核 DNA 基础模型 **`ProkBERT-mini` (20.5M)**，用 `blastn` 提取毒力 + 8-oxoG 修复位点，在全量 554 株 NCBI 基因组上给出**逐基因位点可解释排名**与跨大洲融合增益。
+
+---
+
+## 实验总账（M0 – M4b）
+
+| 阶段 | 日期 | 执行环境 | GitHub Actions Run / Commit | 队列与样本量 | 核心结果 | 给学弟学妹的科研启示 |
+|---|---|---|---|---|---|---|
+| **M0** | 2026-12-29 | 本机轻量核查 | `d839197` | HpGP Phase 1 (`1,012`) + `255` refs + `PRJNA529500` (`1,240` BioSamples) | Zenodo 总大小 **3.335 GB**；确认 Phase 1 `host_disease = 0/1,012`（全部 1,240 仅 24 例） | **先查标签再下大数据**：10 分钟 API 审计省下数天无效下载 |
+| **M1** | 2026-12-29 | GitHub Actions (`ubuntu-latest`) | [Run 52495421819](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52495421819) | `HP_ML` (`1,362` 株：GC 415 / 非 GC 947) + `HpGP BGC` (`1,011/1,012`) | `stratified` 最高 **0.934** (`lightgbm`)；`leave_source_out` **0.785**；**`loco` 纯基因组暴跌至 0.451–0.548**（最差亚洲 **0.330**）；11 毒力基因单用 **0.511–0.544** | **随机 80/20 划分在微生物组/基因组中极易造假高分**，必须做跨洲/跨谱系 OOD 评测 |
+| **M2** | 2026-12-29 | GitHub Actions (`ubuntu-latest`) | [Run 52495477073](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52495477073) | `HP_ML` 纯基因组 530 维 (`n=1,362`) | 5 类去混淆（`rank_gauss` / `invariance_pruned` / `group_dro` / `DANN-GRL`）LOCO 均 ≤ **0.536**；定位高 F 地理捷径（`missense_variant` F=710.8）与跨洲 100% 同向信号 **`G>T`/`C>A`** | **烂特征换再花的域泛化算法也救不回来**；误差诊断比盲目调参更有价值 |
+| **M3** | 2026-12-29 | GitHub Actions (`ubuntu-latest`) | [Run 52529801423](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52529801423) | `HP_ML` (`1,362`) + `HpRS` (*PNAS* 2026, `PRJNA1419121`) 审计 | 8-oxoG 占比 4 大洲全同向升高；**26 维 `mutspec_plus_vir11` LOCO Macro 达 0.649（+0.099）、Worst 0.537**；17 维加年龄/性别达 **0.644 / Macro 0.663 / Worst 0.599** | **做“归一化比例”消除进化距离混淆**，26 维生物学先验反杀 530 维黑盒表 |
+| **M4a** | 2026-12-29 | GitHub Actions (`ubuntu-latest`) | [Run 52532985905](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52532985905) | 200 株跨 4 大洲真实 NCBI 基因组（15 位点，2,752 条序列） | 同批 200 株上原 530 维反泛化（**0.274–0.341**）；纯 `ProkBERT-mini` 达 **0.554**；**`ProkBERT` + 突变谱 AUPRC 0.452（+0.058）**；加年龄/性别 **LOCO 0.627（4 大洲全 >0.55）** | **位点级原核 DNA 基础模型**首次在真实基因组上与突变谱形成互补 |
+| **M4b** | 2026-12-29 | GitHub Actions (`ubuntu-latest`) | *即将运行（全量 554 株 + 逐位点归因 + 300 DPI 出图）* | 全量 **554 株 NCBI 基因组**（16 功能位点） | 待云端完成后自动回填 | 完整可解释基因排名 + 3 张高清出图直接用于视频讲解 |
+
+---
+
+## 视频图表素材清单（M4b 自动生成，300 DPI）
+
+云端 M4b 跑完后自动拉取至 `outputs/gh_artifacts/m4b/figures/`：
+1. `fig1_ood_collapse.png`：**《0.93 AUROC 泡沫如何破灭》**——对比随机 5 折 vs 跨库 vs 留一大洲（LOCO）柱状图。
+2. `fig2_perlocus_prokbert_ranking.png`：**《到底是哪些基因在真正预测胃癌？》**——16 个毒力基因（红）vs 8-oxoG DNA 修复基因（蓝）的 `ProkBERT-mini` 单基因跨大洲 LOCO 排名图。
+3. `fig3_model_progression_loco.png`：**《四代方案进化史》**——530 维人工表 → 15 维 8-oxoG 突变谱 → `ProkBERT-mini` 逐位点嵌入 → 多模态融合（Overall / Macro / Worst 三柱对比）。

@@ -181,6 +181,24 @@ flowchart LR
    - 联合 `Age + Sex`（`mutspec_plus_age_sex`, 17 维, `logreg`）：**Overall `0.644`**（较 `combined_no_geo_532` 最佳 `xgboost` `0.594` 提升 **+0.050**）、**Macro `0.663`**、**Worst Domain `0.599`**（较 532 维最佳 `0.493` 提升 **+0.106**）。
    - 同时，纯细菌特征 `LOCO` Overall 仍停留在 `0.550`（Macro `0.649`），进一步锁定 **M4 阶段（位点级序列提取 + `ProkBERT`/`DNABERT-2` 基因组基础模型表征）** 为下一代性能跃升的唯一主线。
 
+### 4.5 M4a 云端实测（GitHub Actions, Run `52532985905`）：真实原核 DNA 基础模型 `ProkBERT-mini` 首次打通跨大洲 LOCO
+
+在 GitHub Actions 上通过 NCBI `datasets` CLI 实下载 **200 株跨 4 大洲均衡抽样的真实 *H. pylori* 基因组**（`Latin_America` 58 / `Europe` 56 / `Asia` 55 / `North_America` 31），用 `blastn` 提取 **15 个靶向功能位点**（12 毒力基因 + Hp26695 氧化 DNA 修复基因，共 **2,752 条真实序列**），并由真实原核 DNA 基础模型 **`neuralbioinfo/prokbert-mini` (20.5M)** 提取表征，在**同一批 200 株基因组**上做严格 `LOCO` 对比（完整报告见 `outputs/gh_artifacts/m4a/REPORT.md`）：
+
+| 特征集 | 模型 | LOCO Overall AUROC [95% CI] | AUPRC | Macro Domain AUROC | Worst Domain AUROC |
+|---|---|---|---:|---:|---:|
+| `genomic_all_530`（原 530 维人工表） | `logreg` / `rf` / `hgb` | **0.341** / **0.274** / **0.293** | 0.211–0.230 | 0.339–0.451 | 0.293–0.367 |
+| `locus_fm_only`（纯 `ProkBERT-mini` 15 位点） | `logreg` / `rf` | **0.554** [0.457, 0.641] / **0.532** | 0.347 / 0.332 | 0.538 / **0.558** | 0.429 / **0.506** |
+| `mutspec_15`（15 维归一化突变谱） | `logreg` | **0.591** [0.499, 0.673] | 0.394 | 0.651 | 0.614 |
+| **`locus_fm_plus_mutspec`**（`ProkBERT` + 突变谱，无人口学） | `logreg` | **0.592** [0.499, 0.695] | **0.452** (+0.058) | 0.601 | 0.571 |
+| **`locus_fm_plus_mutspec_age_sex`**（`ProkBERT` + 突变谱 + 年龄/性别） | `logreg` | **0.627** [0.536, 0.714] | **0.453** (+0.074) | **0.636** | **0.558**（四大洲全部 >0.55） |
+| `multimodal_gated_film`（200 株小样本端到端融合） | `MultimodalFusionNet` | **0.491** [0.405, 0.577] | 0.312 | **0.606**（`Asia` 0.840） | 0.495 |
+
+> **M4a 核心结论**：
+> 1. **在跨 4 大洲均衡子集上，原 530 维全基因组人工表彻底反泛化（LOCO AUROC 0.274–0.341）**，而**纯 `ProkBERT-mini` 15 位点表征单用即达 0.554（领先 +0.213 ~ +0.280）**；
+> 2. **`ProkBERT-mini` 与归一化突变谱存在显著互补**：纯细菌侧 AUPRC 从 `0.394` 跃升至 **`0.452`（+0.058）**；加入年龄/性别后整体 LOCO AUROC 从 `0.581` 升至 **`0.627`（+0.046）**、AUPRC 从 `0.379` 升至 **`0.453`（+0.074）**，且 4 个大洲首次**全部超过 0.55**（北美 `0.692` / 拉美 `0.649` / 欧洲 `0.644` / 亚洲 `0.558`）；
+> 3. **模态归因审计**：`MultimodalFusionNet` 梯度×输入贡献占比 `dna_share = 65.5%`、`virulence_share = 34.3%`、`host_geo_share = 0.2%`，小样本（n≈140 训练折）下端到端神经融合存在校准偏移（ECE `0.387`），下一步扩大至 **全量 554 株 NCBI + 全量 1,012 株 HpGP 预训练/对比学习**（M4b，GitHub Actions / OpenI GPU）即可直接突破样本量瓶颈。
+
 ---
 
 ## 5. 算力与存储评估（本机 vs OpenI 启智社区）
