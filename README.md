@@ -7,6 +7,7 @@
 
 面向转化医学 AI 与微生物基因组学的开源研究与教学项目：**从 0.93 AUROC 的随机划分泡沫，到基于 `ProkBERT-mini` / `ESM-2` 靶向位点（`hopQII`/`hopQI`/`mutY`）与 8-oxoG 氧化损伤突变谱的跨大洲 OOD 泛化闭环**。
 
+- **科研全链路深度复盘（方法 → 坑点 → 现象 → 推导 → 架构进化，强烈推荐先看！）**：**[METHODOLOGY_AND_STORY.md](METHODOLOGY_AND_STORY.md)**
 - 完整手把手复现教程（零基础、支持纯 GitHub 网页免费跑 & 本地/OpenI 命令行跑）：**[TUTORIAL.md](TUTORIAL.md)**
 - 完整实验记录本（含 5 幕科研避坑教学主线与每一步 GitHub Actions Run 溯源）：[EXPERIMENT_LOG.md](EXPERIMENT_LOG.md)
 - 完整研究方案与近两年文献综述（`HpGP` / `PMC12922380` / `HpRS` / `DNABERT-2` / `ProkBERT` / `Evo 2` / `BacFormer`）：[RESEARCH_PLAN.md](RESEARCH_PLAN.md)
