@@ -221,6 +221,17 @@ flowchart LR
   - `hopq_muty_fm_mutspec_demo` (`hgb`)：**Macro `0.685`**、**Worst Continent `0.615`**（四大洲全部 >0.615，较 530 维最差域提升 **+0.365**）；
 - **端到端注意力网络（`AttentionLocusFusionNet`）**：LOCO 由 `MultimodalFusionNet` 的 `0.527` 升至 **`0.589`**，学到的 Top-2 注意力位点恰好是 8-oxoG 氧化修复酶 **`nth_HP0585` (0.1103)** 与 **`mutY_HP0142` (0.0957)**。
 
+### 4.8 M6 云端实测（GitHub Actions, Run `52549080760`）：蛋白语言模型 `ESM-2-35M` 6/6 全胜 DNA FM，Macro LOCO 首次突破 0.712
+
+在全量 553 株 NCBI 基因组的 6 个核心基因上，检验“**翻译为氨基酸序列以剥离密码子第 3 位同义谱系漂移**”假设（13 分 38 秒，完整报告与 `fig6_m6_dna_vs_protein_fm.png` 见 `outputs/gh_artifacts/m6/`）：
+
+- **6/6 基因全面胜出（`ESM-2-35M` vs `ProkBERT-mini` 单基因 LOCO AUROC）**：`hopQII` (`0.592 → 0.600`)、`hopQI` (`0.552 → 0.586`)、`mutY_HP0142` (`0.511 → 0.538`)、`nth_HP0585` (`0.492 → 0.537`)、`cagA` (`0.472 → 0.551`, **+0.079**)、`vacAs1m1` (`0.450 → 0.548`, **+0.098**)。
+- **纯 3 蛋白零人口学新高（`esm2_hopq_only`, `logreg_l2`）**：LOCO Overall **`0.626`** `[0.574, 0.676]`、AUPRC **`0.453`**、Macro **`0.659`**、Worst **`0.575`**（仅 3 个蛋白即超越 530 维人工表 **+0.158**）。
+- **全模型历史新高**：
+  - `esm2_mutspec_demo` (`logreg_l2`)：Overall **`0.681`** `[0.638, 0.727]`、AUPRC **`0.486`**、**Macro `0.702`**、**Worst Continent `0.637`**（四大洲全部 >0.637，较 530 维最差域 `0.250` **+0.387**）；
+  - `hybrid_dna_prot_mutspec_demo` (`rf`)：**Macro `0.712`**（历史最高）、**Worst `0.633`**、**ECE `0.085`**；纯细菌 `hybrid_dna_prot_mutspec` (`rf`) 亦达 **Macro `0.681` / Worst `0.613` / ECE `0.088`**。
+- **`PRJNA1419121` (`HpRS`) 审计**：关联 60 株中国 Correa 癌前病变 BioSample（NAG 20 / AG 20 / IM 20），适合作为下一阶段癌前级联外部队列。
+
 ---
 
 ## 5. 算力与存储评估（本机 vs OpenI 启智社区）

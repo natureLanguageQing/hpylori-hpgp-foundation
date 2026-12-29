@@ -33,6 +33,15 @@
 
 ![M5 Sparse Fusion Finale](docs/figures/fig4_m5_sparse_fusion_finale.png)
 
+### 4. DNA 基础模型 vs 蛋白语言模型 `ESM-2-35M`（M6，6/6 基因全胜，Macro 突破 `0.712`）
+
+将 6 个核心基因翻译为氨基酸序列以剥离密码子第 3 位同义谱系漂移后，**`facebook/esm2_t12_35M_UR50D` 在全部 6/6 基因上全面击败 `ProkBERT-mini`**（`vacAs1m1` +0.098、`cagA` +0.079、`hopQI` +0.034）：
+- **纯 3 蛋白零人口学（`esm2_hopq_only`）**：LOCO **0.626** / AUPRC **0.453** / Macro **0.659**；
+- **`esm2_mutspec_demo` (`logreg_l2`)**：Overall **0.681** / AUPRC **0.486** / **Macro 0.702** / **Worst Continent 0.637**（四大洲全 >0.637）；
+- **`hybrid_dna_prot_mutspec_demo` (`rf`)**：**Macro 0.712** / Worst **0.633** / ECE **0.085**。
+
+![M6 DNA FM vs Protein LM](docs/figures/fig6_m6_dna_vs_protein_fm.png)
+
 ---
 
 ## 目录结构
