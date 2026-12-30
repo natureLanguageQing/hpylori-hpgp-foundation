@@ -30,7 +30,7 @@ from render_video import (  # noqa: E402
     REPO_URL_SHORT,
     Scene,
     fmt_srt_time,
-    make_gradient_bg,
+    draw_gradient_bg,
     pick_font,
     probe_duration,
     render_slide_image,
@@ -147,7 +147,7 @@ def render_ep2_covers(out_dir: Path) -> None:
 
     # 1) 16:9 Cover (1920x1080) with 4:3 center safe zone
     W, H = 1920, 1080
-    c16 = make_gradient_bg(W, H)
+    c16 = draw_gradient_bg(W, H)
     d = ImageDraw.Draw(c16)
     f_badge = pick_font(FONT_BOLD_CANDIDATES, 32)
     f_big = pick_font(FONT_BOLD_CANDIDATES, 70)
@@ -186,7 +186,7 @@ def render_ep2_covers(out_dir: Path) -> None:
 
     # 2) 9:16 Vertical Cover (1080x1920)
     VW, VH = 1080, 1920
-    c9 = make_gradient_bg(VW, VH)
+    c9 = draw_gradient_bg(VW, VH)
     dv = ImageDraw.Draw(c9)
     fv_pill = pick_font(FONT_BOLD_CANDIDATES, 32)
     fv_h1 = pick_font(FONT_BOLD_CANDIDATES, 66)
