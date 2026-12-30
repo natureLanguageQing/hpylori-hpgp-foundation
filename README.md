@@ -8,7 +8,7 @@
 面向转化医学 AI 与微生物基因组学的开源研究与教学项目：**从 0.93 AUROC 的随机划分泡沫，到基于 `ProkBERT-mini` / `ESM-2` 靶向位点（`hopQII`/`hopQI`/`mutY`）与 8-oxoG 氧化损伤突变谱的跨大洲 OOD 泛化闭环**。
 
 - **科研全链路深度复盘（方法 → 坑点 → 现象 → 推导 → 架构进化，强烈推荐先看！）**：**[METHODOLOGY_AND_STORY.md](METHODOLOGY_AND_STORY.md)**
-- **完整学术论文初稿（IMRaD 结构，汇总 M0–M9 全部实证与 9 张 300 DPI 图）**：**[MANUSCRIPT_DRAFT.md](MANUSCRIPT_DRAFT.md)** | **[LaTeX 源码](manuscript/main.tex)** | **[9 页 bioRxiv 预印本 PDF（v1.1.0 Release 直下）](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/releases/download/v1.1.0/Benengda_Hpylori_ESM2_HopQ_CEACAM1_Preprint.pdf)**
+- **完整学术论文初稿（IMRaD 结构，汇总 M0–M11 全部实证与 10 张 300 DPI 图）**：**[MANUSCRIPT_DRAFT.md](MANUSCRIPT_DRAFT.md)** | **[LaTeX 源码](manuscript/main.tex)** | **[10 页 bioRxiv 预印本 PDF（v1.2.0 Release 直下）](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/releases/download/v1.2.0/Benengda_Hpylori_ESM2_HopQ_CEACAM1_Preprint_v1.2.0.pdf)**
 - 完整手把手复现教程（零基础、支持纯 GitHub 网页免费跑 & 本地/OpenI 命令行跑）：**[TUTORIAL.md](TUTORIAL.md)**
 - 官方技术分享视频制作脚本（7 分钟逐字口播 + 分镜 + 封面方案 + 剪辑素材表）：**[VIDEO_PRODUCTION_SCRIPT.md](VIDEO_PRODUCTION_SCRIPT.md)**
 - 完整实验记录本（含 5 幕科研避坑教学主线与每一步 GitHub Actions Run 溯源）：[EXPERIMENT_LOG.md](EXPERIMENT_LOG.md)
