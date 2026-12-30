@@ -238,9 +238,9 @@ def make_m13_figure(fig_path: Path, results: list[dict]) -> None:
         ax1.text(x[i] - w, ov[i] + 0.009, f"{ov[i]:.3f}", ha="center", fontsize=7.6, fontweight="bold")
         ax1.text(x[i], mac[i] + 0.009, f"{mac[i]:.2f}", ha="center", fontsize=7.6)
         ax1.text(x[i] + w, wst[i] + 0.009, f"{wst[i]:.2f}", ha="center", fontsize=7.6)
-        ax1.text(x[i], 0.425, f"ECE {eces[i]:.3f}", ha="center", fontsize=7.1, color="#374151",
+        ax1.text(x[i], 0.345, f"ECE {eces[i]:.3f}", ha="center", fontsize=7.1, color="#374151",
                  bbox=dict(boxstyle="round,pad=0.18", fc="#f3f4f6", ec="#d1d5db", alpha=0.9))
-    ax1.set_ylim(0.40, 0.84)
+    ax1.set_ylim(0.32, 0.84)
     ax1.set_xticks(x)
     ax1.set_xticklabels(lbls, fontsize=8.0)
     ax1.set_ylabel("Strict LOCO AUROC (n=553)")
@@ -273,9 +273,9 @@ def make_m13_figure(fig_path: Path, results: list[dict]) -> None:
         ax2.text(x2[i] - w, ov2[i] + 0.009, f"{ov2[i]:.3f}", ha="center", fontsize=7.8, fontweight="bold")
         ax2.text(x2[i], mac2[i] + 0.009, f"{mac2[i]:.2f}", ha="center", fontsize=7.8)
         ax2.text(x2[i] + w, wst2[i] + 0.009, f"{wst2[i]:.2f}", ha="center", fontsize=7.8)
-        ax2.text(x2[i], 0.425, f"ECE {eces2[i]:.3f}", ha="center", fontsize=7.2, color="#374151",
+        ax2.text(x2[i], 0.345, f"ECE {eces2[i]:.3f}", ha="center", fontsize=7.2, color="#374151",
                  bbox=dict(boxstyle="round,pad=0.18", fc="#f3f4f6", ec="#d1d5db", alpha=0.9))
-    ax2.set_ylim(0.40, 0.84)
+    ax2.set_ylim(0.32, 0.84)
     ax2.set_xticks(x2)
     ax2.set_xticklabels(lbls2, fontsize=8.3)
     ax2.set_ylabel("Strict Leave-One-Superpopulation-Out AUROC")

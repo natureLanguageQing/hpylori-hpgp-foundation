@@ -92,17 +92,26 @@
 
 ![M12 HpGP-1006 Unsupervised Manifold Transfer](docs/figures/fig11_m12_hpgp1006_manifold_transfer.png)
 
+### 10. 留一进化超群（`LOSO`）极限压力测试与折内 Platt 临床级校准（M13）
+
+将 HpGP-1006 参考流形扩展至全 6 蛋白并引入最严苛的 **Leave-One-Superpopulation-Out（`LOSO`：直接留出整支未见细菌进化超群）** 与折内 3 折 Platt Sigmoid 校准：
+- **跨整支进化超群依然稳健（`loso_3p_res10_full`）**：**LOSO Overall = `0.687` `[0.638, 0.736]`**、**AUPRC = `0.501`**、Worst Clade `hpAfrica1` = **`0.590`**；纯细菌零人口学 **`0.627`**；
+- **临床级概率校准突破**：折内 Platt 校准双流形堆叠将 **LOCO ECE 压低至 `0.047`**（纯细菌 **`0.009`**，亚洲 `0.712` / 欧洲 `0.704`），`LOSO` 双流形堆叠达 **`0.680`（ECE `0.065`）**；
+- **精简机制原则再验证**：3 蛋白 HopQ–MutY 核心（`0.690`）优于含 30% 缺失 `cagA` 的 6 蛋白残差（`0.662`）。
+
+![M13 6-Protein HpGP Residual & LOSO Stress Test](docs/figures/fig12_m13_6prot_hpgp_residual_and_loso.png)
+
 ---
 
 ## 目录结构
 
 ```text
 hpylori-hpgp-foundation/
-├── .github/workflows/               # M1–M12 全链路云端可复现 GitHub Actions
+├── .github/workflows/               # M1–M13 全链路云端可复现 GitHub Actions
 ├── configs/
 │   ├── dataset_manifest.yaml        # 已核实的 Zenodo/NCBI DOI、MD5 与标签审计
 │   └── baseline.yaml                # 模型与评测默认配置
-├── docs/figures/                    # 11 张 300 DPI 高清结果图
+├── docs/figures/                    # 12 张 300 DPI 高清结果图
 ├── data/raw/metadata/               # 轻量公开元数据表 (<430 KB，MD5 已校验)
 ├── scripts/
 │   ├── verify_and_fetch_metadata.py # HpGP Phase 1 与 NCBI PRJNA529500 对齐审计
@@ -120,6 +129,7 @@ hpylori-hpgp-foundation/
 │   ├── m9_structural_ceacam1_mapping.py   # M9: PDB 6AW2 HopQ-CEACAM1 三维结构映射验证
 │   ├── m11_hpgp1012_global_atlas.py       # M11: 全量 1,006 株 HpGP 零样本全球图谱与 cagA 盲测
 │   ├── m12_hpgp1006_manifold_transfer.py  # M12: HpGP-1006 无监督参考流形与亚群去残差 LOCO 迁移
+│   ├── m13_6prot_hpgp_residual_and_loso.py # M13: 6 蛋白 HpGP 扩展 + Platt 校准 + LOSO 超群测试
 │   ├── download_genomes.sh          # HpGP >2 GB 全基因组安全下载脚本（默认 dry-run）
 │   └── run_openi_gpu.sh             # OpenI / GPU 节点一键全量启动脚本
 ├── src/hpgp/                        # 可复用 Python 包（schema / baselines / models / eval）

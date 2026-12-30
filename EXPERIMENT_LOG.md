@@ -17,7 +17,7 @@
 
 ---
 
-## 实验总账（M0 – M12）
+## 实验总账（M0 – M13）
 
 | 阶段 | 日期 | 执行环境 | GitHub Actions Run / Commit | 队列与样本量 | 核心结果 | 方法学启示 |
 |---|---|---|---|---|---|---|
@@ -35,6 +35,7 @@
 | **M10** | 2026-12-30 | GitHub Actions (`ubuntu-latest`) | [Run 52646997694](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52646997694) | `manuscript/main.tex` + `references.bib` + 全部 9 张 300 DPI 图 | 零报错自动编译 **9 页出版级 bioRxiv 预印本 PDF**（3.3 MB，含 3 张主表、9 张图与 9 篇参考文献），并同步产出第二期 1080p 官方技术视频（[Run 52656142155](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52656142155)） | 实现从代码实验到论文 PDF 与技术视频的全云端可复现出版闭环 |
 | **M11** | 2026-12-30 | GitHub Actions (`ubuntu-latest`) | [Run 52694942991](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52694942991) | **全量 1,006 / 1,012 株 HpGP Phase 1 完整基因组**（`PRJNA529500`，17 个全球亚群，0 直接 ID 重叠） | **全量 HpGP 零样本外部实证**：① `hopQI`/`hopQII`/`mutY` BLAST 检出率全 **100.0%**；② **独立 `cagA` 盲测验证（模型从未见过 `cagA`！）**：在 1,006 株未见菌株上呈单调阶梯区分 `cagA-` (中位 `0.337`) → `cagA(+)` (`0.355`) → `cagA+` (`0.417`)，**AUROC = `0.678`，Mann–Whitney $p = 1.21 \times 10^{-18}$**；③ PDB `6AW2` 2.81 Å 氢键基序 `TTINCGGSTN` 携带株（2.1%）风险高达 **`0.600` vs `0.406`（$p = 2.47 \times 10^{-7}$）**；④ 17 亚群 Kruskal–Wallis $H=135.05$ ($p=2.06 \times 10^{-22}$)，非致病祖先谱系 **`HpAfrica2` 垫底（`0.244`）**，同时诚实暴露欧美训练集基率对东亚绝对概率截距的偏移 | **真正闭环回归 1,012 株 HpGP 全球队列**：在零 `cagA` 输入下实证 HopQ–CagA 共进化轴，并为下一阶段区域概率校准与亚洲临床队列纳入提供直接依据 |
 | **M12** | 2026-12-30 | GitHub Actions (`ubuntu-latest`) | [Run 52749775146](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52749775146) | **1,006 株无标签 HpGP → 553 株临床 LOCO 反向迁移**（无监督全球参考流形 + 亚群去残差 + 半监督自训练） | **连破 3 项全项目历史最高纪录**：① 无监督减去最近 HpGP 全球亚群均值（剥离**非同义谱系漂移**）后，**`hpgp_subpop_res10_full` (`logreg_l2`) 创全项目最高 Overall LOCO = `0.690 [0.648, 0.734]`、首次突破 0.50 的 AUPRC = `0.509`**（Macro `0.688` / Worst `0.606`）；② **纯细菌零人口学 `hpgp_subpop_res10_pure` 创历史新高 Overall `0.647` / AUPRC `0.469` / Worst `Asia` `0.628`（四大洲全 ≥ 0.628！）**；③ 无监督白化流形 `hpgp_global_whiten_full` 集成创最高 **Ensemble Overall `0.686`**（纯细菌集成 `0.636`, ECE 降至 `0.094`），显著优于伪标签自训练（`0.671`） | **两级进化不变性彻底贯通**：M6 靠蛋白 LM 剥离**同义漂移**，M12 靠 1,006 株无标签 HpGP 全球参考亚群剥离**非同义谱系漂移**，首次用无标签 HpGP 实质推高跨大洲胃癌 OOD 上限 |
+| **M13** | 2026-12-30 | GitHub Actions (`ubuntu-latest`) | [Run 52754567493](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52754567493) | 全量 6 蛋白 HpGP-1006 扩展 + 折内 Platt 校准 + **留一进化超群 `LOSO` 极限压力测试** | **通过最严苛“留一整支进化超群”压力测试 + 临床级校准**：① 在直接留出整支未见细菌进化超群（`hpEastAsia` / `hpNEAfrica` / `hpAsia2_Ural` / `hpAfrica1`）的 `LOSO` 测试中，3 蛋白亚群去残差模型依然高达 **`0.687 [0.638, 0.736]`（AUPRC `0.501`、最差超群 `0.590`）**，纯细菌零人口学稳居 **`0.627`**；② 折内 3 折 Platt 校准将双流形堆叠 **ECE 压低至 `0.047`（纯细菌 `0.009`）**，亚洲 `0.712` / 欧洲 `0.704`；③ 证明 **3 蛋白精简核心（`0.690`）显著优于含 30% 缺失 `cagA` 的 6 蛋白残差（`0.662`）** | 证实泛化能力不仅跨地理大洲，更跨越整支细菌进化超群；且确立“3 蛋白 HopQ–MutY 核心 + 折内 Platt 校准”为最优临床部署架构 |
 
 ---
 
@@ -64,3 +65,4 @@
 9. `docs/figures/fig9_m9_hopq_ceacam1_3d_mapping.png`：**《HopQ–CEACAM1 晶体复合物（PDB 6AW2）三维结构映射》**——Top-10 最高显著残基中 8/10（`B:237–244`, `YCPMLIAK`）直落 **3.23–7.72 Å** CEACAM1 结合口袋，`TTINCGGSTN` 距 CEACAM1 仅 **2.81 Å**。
 10. `docs/figures/fig10_m11_hpgp1012_global_risk_atlas.png`：**《全量 1,006 株 HpGP Phase 1 全球亚群风险图谱与 `cagA` 盲测验证》**——零 `cagA` 输入区分 `cagA+`/`cagA-` 达 **AUROC `0.678`（$p = 1.21 \times 10^{-18}$）**，`HpAfrica2` 最低（`0.244`），`TTINCGGSTN` 携带株显著升高至 `0.600`。
 11. `docs/figures/fig11_m12_hpgp1006_manifold_transfer.png`：**《无标签 HpGP-1006 全球参考流形与亚群去残差反向迁移》**——剥离非同义谱系漂移后，Overall 刷新至 **`0.690`**、AUPRC 首破 **`0.509`**、纯细菌零人口学跃升至 **`0.647`**（四大洲全 ≥ 0.628）。
+12. `docs/figures/fig12_m13_6prot_hpgp_residual_and_loso.png`：**《3 蛋白 vs 6 蛋白 HpGP 残差、Platt 校准与留一进化超群 `LOSO` 压力测试》**——留出整支未见细菌超群仍达 **`0.687`（AUPRC `0.501`）**，折内 Platt 校准将 ECE 压至 **`0.047`**（纯细菌 **`0.009`**）。
