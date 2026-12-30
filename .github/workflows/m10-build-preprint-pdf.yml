@@ -1,0 +1,38 @@
+name: M10 Build bioRxiv Preprint PDF & Submission Bundle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-preprint-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile LaTeX manuscript to PDF (pdflatex + bibtex)
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: manuscript
+          args: -pdf -interaction=nonstopmode -halt-on-error
+
+      - name: Render PDF page previews & package submission bundle
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          mkdir -p outputs/preprint_bundle/page_previews
+          cp manuscript/main.pdf outputs/preprint_bundle/Benengda_Hpylori_ESM2_HopQ_CEACAM1_Preprint.pdf
+          pdfinfo outputs/preprint_bundle/Benengda_Hpylori_ESM2_HopQ_CEACAM1_Preprint.pdf | tee outputs/preprint_bundle/pdfinfo.txt
+          pdftoppm -png -r 150 outputs/preprint_bundle/Benengda_Hpylori_ESM2_HopQ_CEACAM1_Preprint.pdf outputs/preprint_bundle/page_previews/page
+          ls -lh outputs/preprint_bundle outputs/preprint_bundle/page_previews
+
+      - name: Upload compiled preprint PDF & page previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m10-preprint-pdf-bundle
+          path: outputs/preprint_bundle/
+          retention-days: 30

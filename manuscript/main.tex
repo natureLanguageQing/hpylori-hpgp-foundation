@@ -1,0 +1,223 @@
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{float}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=teal!70!black
+}
+
+\captionsetup{font=small,labelfont=bf}
+
+\title{\textbf{Synonymous-Drift-Invariant Protein Language Modeling Uncovers Cross-Continent Gastric Cancer Determinants at the \textit{Helicobacter pylori} HopQ--CEACAM1 Binding Interface}}
+
+\author{
+  Translational Medicine AI \& Microbial Genomics Research Group\\
+  \textit{Benengda Institute of Medicine, Health \& Wellness Research}\\[4pt]
+  \small Code \& Cloud-Reproducible Benchmarks: \url{https://github.com/natureLanguageQing/hpylori-hpgp-foundation}
+}
+
+\date{December 2026 \quad (Preprint v1.1.0)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\textbf{Background:} Machine learning classifiers predicting gastric cancer (GC) from \textit{Helicobacter pylori} whole genomes routinely report AUROCs of 0.90--0.95 under random cross-validation, yet their out-of-distribution (OOD) generalization across human populations and bacterial phylogeographic lineages remains largely unverified.\\[3pt]
+\noindent\textbf{Methods:} We audited the \textit{H. pylori} Genome Project (HpGP Phase 1, $n=1{,}012$) and established a strictly leakage-free Leave-One-Continent-Out (LOCO) benchmark across 1,362 clinical isolates (415 GC, 947 non-GC spanning Europe, North America, Latin America, and Asia) and 553 downloaded NCBI assemblies. After diagnosing phylogenetic shortcut failure and five domain-generalization baselines, we systematically evaluated (i) phylogeny-normalized 8-oxoG mutational spectra, (ii) targeted-locus prokaryotic DNA foundation modeling (\texttt{ProkBERT-mini}, 16 loci, 8,173 BLAST hits), (iii) amino-acid translation with Protein Language Models (\texttt{ESM-2} 8M, 35M, 150M) to strip synonymous third-codon drift, (iv) polymorphism-matched heterogeneous-scale fusion with calibrated ensembles, and (v) Gradient $\times$ Input residue attribution mapped onto the experimentally solved HopQ--CEACAM1 crystal complex (PDB \texttt{6AW2}).\\[3pt]
+\noindent\textbf{Results:} While 530-feature whole-genome models achieved 0.934 AUROC under 5-fold stratified CV, they collapsed to 0.451--0.548 under LOCO (worst continent: Asia 0.330) and remained $\le 0.536$ under RankNorm, invariance pruning, GroupDRO, and DANN-GRL. Normalizing 12 single-base substitutions into relative proportions exposed a 100\% cross-continent-consistent 8-oxoG oxidative damage signature (\texttt{G>T}, \texttt{C>A}) that raised Macro LOCO from 0.550 to 0.649. Per-locus \texttt{ProkBERT-mini} attribution isolated \texttt{hopQII} (0.592; auto-selected \#1 in 4/4 nested inner-LOCO folds), \texttt{hopQI} (0.552), and \texttt{mutY\_HP0142} (0.511). Translating DNA loci to amino acids with \texttt{ESM-2-35M} outperformed \texttt{ProkBERT-mini} on \textbf{6/6 core genes} (\texttt{vacAs1m1} +0.098, \texttt{cagA} +0.079), pushing hybrid Macro LOCO to \textbf{0.712}. Parameter scaling (8M $\to$ 35M $\to$ 150M) uncovered an inverted-U small-sample OOD law: polymorphic \texttt{hopQI} scaled monotonically to a single-gene record of \textbf{0.630} (AUPRC 0.471) at 150M, whereas conserved repair enzymes (\texttt{mutY}/\texttt{nth}) and 6-protein OOD peaked at 35M (\textbf{Worst Continent = 0.663}, all four continents $\ge 0.663$, +0.413 over the 530-feature baseline). Polymorphism-matched heterogeneous-scale fusion achieved all-time highest \textbf{AUPRC = 0.497} and lowest calibrated ensemble \textbf{ECE = 0.076} (Overall LOCO \textbf{0.681}). Cross-continent \texttt{ESM-2-150M} residue saliency along \texttt{hopQI} was strongly conserved (Spearman $\rho = 0.677$), and 3D mapping onto PDB \texttt{6AW2} revealed that \textbf{8 of the Top-10 highest-saliency residues (\texttt{B:237--244}, \texttt{YCPMLIAK}, saliency 2.11--2.72) lie within 3.23--7.72\,\AA{} of human CEACAM1} (4.7$\times$ enrichment), alongside the direct hydrogen-bond contact motif \texttt{TTINCGGSTN} (\texttt{B:128--137}, \textbf{2.81\,\AA{}}).\\[3pt]
+\noindent\textbf{Conclusions:} Cross-continent collapse of bacterial genomic classifiers is driven by phylogenetic and synonymous-codon shortcuts. Combining synonymous-drift-invariant Protein Language Models with normalized oxidative mutational spectra and polymorphism-matched scaling recovers robust OOD generalization and zero-shot localizes the atomic HopQ--CEACAM1 host-binding interface.
+\end{abstract}
+
+\section{Introduction}
+Chronic infection with \textit{Helicobacter pylori} is the primary etiological driver of non-cardia gastric adenocarcinoma, yet clinical outcomes diverge markedly across human populations and bacterial phylogeographic lineages \citep{thorell2023hpgp}. Recent whole-genome machine learning studies report AUROCs of 0.90--0.95 for discriminating gastric cancer (GC) from non-GC isolates using engineered k-mer, Z-curve, and variant-count tables \citep{narasimhan2026hpml}. However, because \textit{H. pylori} exhibits extreme phylogeographic population structure, random cross-validation splits place closely related clonal isolates from the same continent in both training and test sets, allowing high-capacity models to memorize geographic lineage shortcuts rather than causal oncogenic mechanisms.
+
+Simultaneously, prokaryotic DNA foundation models such as \texttt{ProkBERT} \citep{ligeti2024prokbert} and \texttt{DNABERT-2} \citep{zhou2024dnabert2}, alongside evolutionary-scale Protein Language Models (\texttt{ESM-2}) \citep{lin2023esm2}, offer representation-level alternatives to handcrafted genomic descriptors. Yet two fundamental questions remain unresolved in clinical microbial genomics: (1) do nucleotide-level foundation models still suffer from synonymous third-codon-position phylogeographic drift under strict cross-continent OOD evaluation, and (2) can amino-acid-level protein language modeling both eliminate synonymous drift and localize causal host--pathogen structural interfaces?
+
+Here we conduct a ten-milestone (M0--M9), fully cloud-reproducible study that audits HpGP Phase 1, exposes the collapse of 0.934 stratified AUROC under Leave-One-Continent-Out (LOCO) validation, proves that amino-acid translation with \texttt{ESM-2} sweeps DNA FM on 6/6 core genes, discovers an inverted-U small-sample OOD scaling law, and zero-shot validates residue-level attribution directly on the experimentally solved HopQ--CEACAM1 crystal complex (PDB \texttt{6AW2}) \citep{bonsor2018hopq,javaheri2016hopq,moonens2018hopq}.
+
+\section{Methods}
+\subsection{Data Audit and Leakage-Free OOD Evaluation (M0--M1)}
+Programmatic audit of HpGP Phase 1 (Zenodo \texttt{10.5281/zenodo.10048320}, 3.335\,GB; 1,012 complete genomes + 255 reference strains) and all 1,240 NCBI \texttt{PRJNA529500} BioSamples confirmed that public clinical disease outcomes are unavailable (\texttt{host\_disease} = 0/1,012, \texttt{host\_age} = 0/1,012, \texttt{host\_sex} = 0/1,012). We therefore adopted a decoupled architecture, evaluating clinical GC prediction on the curated external \texttt{HP\_ML} cohort (Zenodo \texttt{10.5281/zenodo.17085927}, \citealp{narasimhan2026hpml}; $n=1{,}362$: 415 GC, 947 non-GC; Europe 870, North America 282, Latin America 115, Asia 95; 0 direct ID overlap with HpGP Phase 1) and 553 downloadable NCBI assemblies. All preprocessing (median imputation, scaling, PCA, feature selection, and model fitting) was strictly encapsulated inside each training fold. Primary OOD metrics were Overall LOCO AUROC (300$\times$ bootstrap 95\% CI), AUPRC, Expected Calibration Error (ECE), Macro Continent AUROC, and Worst Continent AUROC.
+
+\subsection{Shortcut Diagnostics, Deconfounding, and 8-oxoG Mutational Spectrum (M2--M3)}
+To diagnose geographic confounding, we compared between-continent ANOVA $F$-statistics against within-continent Cohen's $d$ and cross-continent sign agreement across all 530 engineered genomic features. Five domain-generalization baselines---standard GBDT/LogReg, Rank-Gaussian quantile normalization, fold-wise invariance pruning, continent inverse-frequency GroupDRO weighting, and a PyTorch Domain-Adversarial Neural Network with Gradient Reversal Layer (DANN-GRL)---were evaluated under strict LOCO. Guided by the discovery of cross-continent-consistent \texttt{G>T} and \texttt{C>A} transversions, we constructed a 15-dimensional phylogeny-normalized mutational spectrum (\texttt{mutspec\_15}) by dividing all 12 substitution counts by total substitutions (\texttt{total\_subs}), plus the 8-oxoG ratio $(\texttt{G>T}+\texttt{C>A})/\texttt{total\_subs}$, $\texttt{Ti/Tv}$, and $\texttt{Indel/SNP}$.
+
+\subsection{Targeted-Locus DNA FM vs.\ Protein LM and Heterogeneous-Scale Fusion (M4--M8a)}
+Using \texttt{blastn}, we extracted 16 targeted functional loci across 553 NCBI genomes (12 virulence genes + 4 Hp26695 oxidative DNA repair genes \texttt{mutY\_HP0142}, \texttt{recA}, \texttt{nth\_HP0585}, \texttt{mutS}; 8,173 sequences total) and embedded nucleotide sequences with \texttt{neuralbioinfo/prokbert-mini} (20.5M). Six core loci (\texttt{hopQII}, \texttt{hopQI}, \texttt{mutY\_HP0142}, \texttt{nth\_HP0585}, \texttt{cagA}, \texttt{vacAs1m1}) were translated across three forward reading frames (longest stop-free ORF) and embedded with \texttt{facebook/esm2\_t6\_8M\_UR50D} (8M), \texttt{esm2\_t12\_35M\_UR50D} (35M), and \texttt{esm2\_t30\_150M\_UR50D} (150M). Zero-leakage nested inner-LOCO validated locus and scale selection inside each outer training fold. Calibrated soft-voting ensembles blended fold-wise \texttt{LogReg-L2} (0.45), \texttt{RF} (0.35), and \texttt{HGB} (0.20).
+
+\subsection{Residue-Level Attribution and 3D Crystal Complex Mapping (M8b--M9)}
+On a balanced 48-genome cross-continent subset (12/continent), linear probe weights folded through \texttt{StandardScaler} $\to$ \texttt{PCA} $\to$ \texttt{LogReg} were backpropagated to \texttt{ESM-2} input word embeddings (\texttt{Gradient $\times$ Input}) to obtain per-residue saliency profiles and inter-continent Spearman correlation. Reference \texttt{hopQI} coordinates and top 10-aa motifs were locally aligned (Smith--Waterman; 350/353 residues, 90.0\% sequence identity) onto the experimentally solved \textit{H. pylori} HopQ-I / human CEACAM1 complex (PDB \texttt{6AW2}, Chain B vs.\ Chain A; \citealp{bonsor2018hopq}), computing exact minimum heavy-atom distances (\AA{}) from every HopQ residue to human CEACAM1.
+
+\section{Results}
+
+\subsection{Collapse of 0.934 Stratified AUROC Under LOCO and Failure of Post-Hoc Deconfounding (M1--M2)}
+On $n=1{,}362$, 532-feature \texttt{LightGBM} achieved \textbf{0.934} AUROC under 5-fold stratified CV and \textbf{0.785} under cross-repository \texttt{leave\_source\_out} (EnteroBase $\leftrightarrow$ NCBI), yet pure genomic models collapsed to \textbf{0.451--0.548} under LOCO (Asia worst domain \textbf{0.330}), underperforming 2-feature \texttt{Age + Sex} (\textbf{0.655}) (Fig.~\ref{fig:ood}). ANOVA diagnostics revealed severe Simpson's-paradox lineage shortcuts (\texttt{missense\_variant} $F=710.8$; \texttt{AGG} $F=281.9$), and all five post-hoc domain-generalization methods remained $\le 0.536$ (DANN-GRL 0.495). In contrast, \texttt{G>T} ($F=0.9$, $d=+0.515$) and \texttt{C>A} ($F=1.8$, $d=+0.467$) exhibited 100\% cross-continent sign agreement, aligning with chronic inflammation-induced 8-oxoG oxidative DNA damage \citep{song2026hprs}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{../docs/figures/fig1_ood_collapse.png}
+\caption{\textbf{Collapse of 0.934 stratified AUROC under Leave-One-Continent-Out (LOCO) evaluation (M1).} While cross-repository transfer (\texttt{leave\_source\_out}) remains 0.76--0.79, pure whole-genome models collapse to 0.45--0.55 under LOCO, confirming phylogenetic lineage confounding.}
+\label{fig:ood}
+\end{figure}
+
+\subsection{8-oxoG Normalization and Per-Locus \texttt{ProkBERT-mini} Attribution (M3--M5)}
+Normalizing substitutions into proportions (\texttt{mutspec\_plus\_vir11}, 26 dims) lifted Macro LOCO from 0.550 to \textbf{0.649} (+0.099) on $n=1{,}362$. On the 553 downloaded NCBI genomes (Table~\ref{tab:progression}), blind concatenation of all 16 \texttt{ProkBERT-mini} loci degraded LOCO to 0.512, whereas per-locus attribution pinpointed \texttt{\#1 hopQII} (\textbf{0.592}, Worst 0.575), \texttt{\#2 hopQI} (\textbf{0.552}), and \texttt{\#3 mutY\_HP0142} (\textbf{0.511}), while classic \texttt{cagA} (\#13, 0.471) and \texttt{vacAs1m1} (\#15, 0.450) failed cross-continent transfer (Fig.~\ref{fig:perlocus}). Strict nested inner-LOCO automatically ranked \texttt{hopQII} \#1 in \textbf{4/4 outer folds}. Sparse mechanism fusion (\texttt{hopq\_axis\_fm\_mutspec\_demo}) raised LOCO to \textbf{0.682} Overall / \textbf{0.685} Macro / \textbf{0.615} Worst Continent (Figs.~\ref{fig:prog}--\ref{fig:attn}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{../docs/figures/fig2_perlocus_prokbert_ranking.png}
+\caption{\textbf{Per-locus \texttt{ProkBERT-mini} LOCO attribution across 16 functional genes ($n=553$, M4b).} The top two loci (\texttt{hopQII} 0.592, \texttt{hopQI} 0.552) map directly to the HopQ--CEACAM CagA-translocation axis, followed by the 8-oxoG repair glycosylase \texttt{mutY\_HP0142} (0.511).}
+\label{fig:perlocus}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\linewidth]{../docs/figures/fig3_model_progression_loco.png}
+\caption{\textbf{Four-generation representation progression on the 553 NCBI genomes (M4b).} Replacing 530-dim engineered tables with normalized 8-oxoG mutational spectra and targeted-locus DNA foundation embeddings steadily recovers Overall, Macro, and Worst-Continent LOCO AUROC.}
+\label{fig:prog}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{../docs/figures/fig4_m5_sparse_fusion_finale.png}
+\caption{\textbf{Sparse mechanism fusion and zero-leakage nested verification (M5).} Removing 13 lineage-noisy loci raises pure-bacterial LOCO to 0.603 (Worst 0.582) and multimodal LOCO to 0.682 (Macro 0.685, Worst 0.615).}
+\label{fig:m5}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{../docs/figures/fig5_attention_locus_weights.png}
+\caption{\textbf{End-to-end \texttt{AttentionLocusFusionNet} learned locus weights (M5).} The gated attention network independently assigns its top two weights to the 8-oxoG oxidative DNA repair enzymes \texttt{nth\_HP0585} (0.1103) and \texttt{mutY\_HP0142} (0.0957).}
+\label{fig:attn}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Strict Leave-One-Continent-Out (LOCO) progression on the identical 553 NCBI \textit{H. pylori} genomes (M1--M8).} Bold highlights milestone records.}
+\label{tab:progression}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Stage} & \textbf{Representation \& Model} & \textbf{Overall AUROC} & \textbf{AUPRC} & \textbf{Macro} & \textbf{Worst Continent} \\
+\midrule
+M1/M4b & 530-dim Engineered Table (\texttt{HGB}) & 0.468 & 0.296 & 0.452 & 0.250 (\textit{Asia}) \\
+M3 & 15-dim Normalized 8-oxoG MutSpec (\texttt{LR}) & 0.569 & 0.388 & 0.626 & 0.551 (\textit{EU}) \\
+M4b & \texttt{ProkBERT-mini} 16-Locus Concat (\texttt{LR}) & 0.512 & 0.343 & 0.516 & 0.468 (\textit{LA}) \\
+M4b & \texttt{ProkBERT-mini} Single \texttt{hopQII} (\texttt{LR}) & 0.592 & 0.415 & 0.623 & 0.575 (\textit{NA}) \\
+M5 & Sparse \texttt{ProkBERT} (\texttt{hopQ}) + MutSpec + Demo (\texttt{LR}) & \textbf{0.682} & 0.483 & 0.685$^*$ & 0.615$^*$ \\
+M6 & Pure 3-Protein \texttt{ESM-2-35M} (Zero Demo, \texttt{LR}) & 0.626 & 0.453 & 0.659 & 0.575 (\textit{NA}) \\
+M6 & Hybrid DNA+Protein+MutSpec+Demo (\texttt{RF}) & 0.651 & 0.445 & \textbf{0.712} & 0.633 (\textit{LA}) \\
+M7 & \texttt{ESM-2-35M} 6-Prot + MutSpec + Demo (\texttt{LR}) & 0.671 & 0.484 & 0.678 & \textbf{0.663} (\textit{EU}) \\
+M7 & Hybrid \texttt{Prok+35M+150M} Soft-Vote Ensemble & 0.663 & 0.491 & 0.686 & 0.609 (\textit{LA}) \\
+M8 & Pure Bacterial Poly-Matched 3P + MutSpec (\texttt{LR}) & \textbf{0.627} & 0.428 & 0.645 & 0.601 (\textit{EU}) \\
+M8 & Poly-Matched 6P + MutSpec + Demo (\texttt{LR}) & 0.677 & \textbf{0.497} & 0.639 & 0.481 (\textit{Asia}) \\
+M8 & Poly-Matched 6P Calibrated Ensemble (\textbf{ECE 0.076}) & \textbf{0.681} & 0.482 & 0.668 & 0.615 (\textit{Asia}) \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\footnotesize{$^*$Macro 0.685 and Worst 0.615 achieved by M5 \texttt{hopq\_muty\_fm\_mutspec\_demo} (\texttt{HGB}); ECE = 0.076 is the lowest ensemble calibration error.}
+\end{table}
+
+\subsection{\texttt{ESM-2} Sweeps DNA FM 6/6 and Reveals an Inverted-U Small-Sample OOD Law (M6--M8a)}
+Translating nucleotide sequences into amino acids with \texttt{ESM-2-35M} eliminated synonymous codon drift and outperformed \texttt{ProkBERT-mini} on \textbf{all 6/6 core genes} (\texttt{vacAs1m1} +0.098, \texttt{cagA} +0.079, \texttt{nth} +0.045, \texttt{hopQI} +0.034, \texttt{mutY} +0.027, \texttt{hopQII} +0.008; Fig.~\ref{fig:m6}, Table~\ref{tab:scaling}). Hybrid DNA--protein fusion pushed Macro LOCO to \textbf{0.712}.
+
+Scaling \texttt{ESM-2} from 8M $\to$ 35M $\to$ 150M revealed a striking inverted-U small-sample OOD scaling law (Fig.~\ref{fig:m7}, Table~\ref{tab:scaling}): highly polymorphic \texttt{hopQI} scaled monotonically to a single-gene record of \textbf{0.630} [0.581, 0.678] (AUPRC \textbf{0.471}) at 150M, whereas conserved oxidative repair enzymes (\texttt{mutY}, \texttt{nth}) and 6-protein fusion peaked at \textbf{35M} (\texttt{esm235m\_6prot\_mutspec\_demo}: \textbf{Worst Continent = 0.663}, all four continents $\ge 0.663$, a \textbf{+0.413} gain over the 530-dim baseline). Uniform 150M dropped to 0.614 due to 640-dim lineage overfitting on $n\approx 400$ training folds.
+
+Assigning model capacity by evolutionary polymorphism (\texttt{hopQI}/\texttt{vacAs1m1} $\to$ 150M; \texttt{hopQII}/\texttt{mutY}/\texttt{nth} $\to$ 35M; \texttt{cagA} $\to$ 8M) yielded all-time records in pure-bacterial LOCO (\textbf{0.627}, all four continents $>0.60$), overall \textbf{AUPRC = 0.497} (North America \textbf{0.748}), and calibrated ensemble \textbf{ECE = 0.076} (Overall \textbf{0.681}, Fig.~\ref{fig:m8}A).
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Single-gene LOCO AUROC across DNA FM (\texttt{ProkBERT-mini}) and \texttt{ESM-2} parameter scales (8M $\to$ 35M $\to$ 150M, $n=553$, M6--M7).}}
+\label{tab:scaling}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Gene Locus} & \textbf{\texttt{ProkBERT-mini}} & \textbf{\texttt{ESM-2 8M}} & \textbf{\texttt{ESM-2 35M}} & \textbf{\texttt{ESM-2 150M}} \\
+\midrule
+\texttt{hopQI} (polymorphic adhesin) & 0.552 & 0.564 & 0.586 & \textbf{0.630} (AUPRC 0.471) \\
+\texttt{hopQII} (CEACAM adhesin) & 0.592 & 0.546 & \textbf{0.600} & 0.598 \\
+\texttt{vacAs1m1} (polymorphic cytotoxin) & 0.450 & 0.562 & 0.548 & \textbf{0.576} \\
+\texttt{mutY\_HP0142} (conserved 8-oxoG repair) & 0.511 & 0.513 & \textbf{0.538} & 0.503 \\
+\texttt{nth\_HP0585} (conserved 8-oxoG repair) & 0.492 & 0.531 & \textbf{0.537} & 0.497 \\
+\texttt{cagA} (T4SS effector) & 0.472 & \textbf{0.598} & 0.551 & 0.552 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{../docs/figures/fig6_m6_dna_vs_protein_fm.png}
+\caption{\textbf{DNA FM (\texttt{ProkBERT-mini}) vs.\ Protein LM (\texttt{ESM-2-35M}) head-to-head comparison (M6).} Stripping synonymous codon drift yields a 6/6 gene sweep and elevates Macro LOCO to 0.702--0.712.}
+\label{fig:m6}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{../docs/figures/fig7_m7_esm2_scaling_law.png}
+\caption{\textbf{\texttt{ESM-2} parameter scaling law (8M $\to$ 35M $\to$ 150M) and calibrated ensembles (M7).} Multi-protein OOD generalization exhibits an inverted-U curve peaking at 35M (Worst Continent 0.663), while hybrid soft-voting reaches AUPRC 0.491.}
+\label{fig:m7}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{../docs/figures/fig8_m8_hetero_scale_and_residue_saliency.png}
+\caption{\textbf{Polymorphism-matched heterogeneous-scale fusion and cross-continent HopQ residue attribution (M8).} (A) Heterogeneous scale matching raises AUPRC to 0.497 and reduces calibrated ensemble ECE to 0.076. (B) \texttt{Gradient $\times$ Input} residue saliency profiles are highly conserved across four continents (\texttt{hopQI} $\rho=0.677$, \texttt{hopQII} $\rho=0.622$).}
+\label{fig:m8}
+\end{figure}
+
+\subsection{Zero-Shot Atomic Localization of the HopQ--CEACAM1 Binding Interface (M8b--M9)}
+Cross-continent \texttt{Gradient $\times$ Input} saliency profiles were strongly conserved across Asia, Europe, North America, and Latin America (\texttt{hopQI} 150M Spearman $\rho = 0.677$; \texttt{hopQII} 35M $\rho = 0.622$; Fig.~\ref{fig:m8}B), repeatedly highlighting the disulfide-loop motif \texttt{TTINCGGSTN} in European and Asian strains and \texttt{PKNITQPHNL} in North American and European strains.
+
+Mapping \texttt{hopQI} saliency onto the experimentally solved HopQ-I / human CEACAM1 crystal complex (PDB \texttt{6AW2}, 350/353 residues aligned, 90.0\% identity; Fig.~\ref{fig:m9}, Table~\ref{tab:pdb}) revealed dramatic atomic convergence: \textbf{8 of the Top-10 highest-saliency residues in the entire 353-aa protein (\texttt{B:237--244}, \texttt{YCPMLIAK}, saliency 2.11--2.72) lie within 3.23--7.72\,\AA{} of human CEACAM1} (4.7$\times$ enrichment vs.\ the 16.9\% $<8$\,\AA{} background), with peak residue \texttt{B:240 M} (2.723) at \textbf{3.70\,\AA{}} and \texttt{B:243 A} at \textbf{3.23\,\AA{}}. Simultaneously, the cross-continent motif \texttt{TTINCGGSTN} (\texttt{B:128--137}) sits in direct hydrogen-bond contact with human CEACAM1 at \textbf{2.81\,\AA{}}.
+
+\begin{table}[H]
+\centering
+\caption{\textbf{3D atomic distances to human CEACAM1 in PDB \texttt{6AW2} for M8 Top-Saliency residues and cross-continent motifs (M9).}}
+\label{tab:pdb}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{PDB \texttt{6AW2} Feature (Chain B)} & \textbf{Sequence / AA} & \textbf{Relative Saliency} & \textbf{Min Dist to CEACAM1 (\AA{})} \\
+\midrule
+Top-1 Peak Residue (\texttt{B:240}) & \texttt{M} & \textbf{2.723} & \textbf{3.70\,\AA{}} \\
+Top-2 Residue (\texttt{B:239}) & \texttt{P} & 2.614 & 6.78\,\AA{} \\
+Top-3 Residue (\texttt{B:241}) & \texttt{L} & 2.577 & \textbf{4.37\,\AA{}} \\
+Top-5 Residue (\texttt{B:242}) & \texttt{I} & 2.420 & \textbf{3.70\,\AA{}} \\
+Top-8 Residue (\texttt{B:243}) & \texttt{A} & 2.262 & \textbf{3.23\,\AA{}} \\
+Top-10 Residue (\texttt{B:244}) & \texttt{K} & 2.105 & \textbf{4.74\,\AA{}} \\
+Cross-Continent Motif (\texttt{B:128--137}) & \texttt{TTINCGGSTN} & 0.785 & \textbf{2.81\,\AA{}} (H-bond) \\
+Cross-Continent Motif (\texttt{B:377--385}) & \texttt{QKNNWGNGC} & 0.747 & 14.57\,\AA{} \\
+Cross-Continent Motif (\texttt{B:302--311}) & \texttt{PKNITQPHNL} & 0.975 & 53.70\,\AA{} (distal) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../docs/figures/fig9_m9_hopq_ceacam1_3d_mapping.png}
+\caption{\textbf{3D structural validation on the HopQ-I / human CEACAM1 crystal complex (PDB \texttt{6AW2}, M9).} (A) Crystal complex with HopQ-I colored by \texttt{ESM-2-150M} saliency and human CEACAM1 in teal. (B) The towering saliency peak at \texttt{B:237--244} (\texttt{YCPMLIAK}, 2.11--2.72) aligns directly with the 3.23--4.74\,\AA{} CEACAM1 contact trough, while \texttt{TTINCGGSTN} (\texttt{B:128--137}) makes direct 2.81\,\AA{} contact.}
+\label{fig:m9}
+\end{figure}
+
+\section{Discussion}
+Our ten-stage investigation demonstrates that the cross-continent failure of whole-genome bacterial classifiers cannot be solved by post-hoc domain generalization on confounded summary tables, but is overcome by encoding two biological invariances directly into the representation: (1) eliminating evolutionary-distance confounding via normalized 8-oxoG mutational proportions, and (2) stripping synonymous third-codon-position phylogeographic drift via Protein Language Models (\texttt{ESM-2}). Moreover, small-sample clinical OOD generalization obeys a polymorphism-dependent inverted-U scaling law in which hypervariable host-interaction adhesins (\texttt{hopQI}) benefit from 150M capacity while conserved repair enzymes (\texttt{mutY}, \texttt{nth}) peak at 35M.
+
+Most notably, without any 3D structural supervision or host protein input, \texttt{ESM-2-150M} zero-shot rediscovered the atomic 3.23\,\AA{} HopQ--CEACAM1 binding pocket (\texttt{B:237--244}) and 2.81\,\AA{} disulfide-loop contact motif (\texttt{TTINCGGSTN}) that gate CagA translocation into gastric epithelial cells \citep{javaheri2016hopq,bonsor2018hopq}. Current limitations include the small public Asian GC subgroup ($n=95$, 3 GC); future work will integrate Asian Correa-cascade cohorts (\texttt{PRJNA1419121}, 60 China precancerous BioSamples) and GPU-scale domain-adaptive pretraining on full HpGP ($n=1{,}012$).
+
+\section*{Data and Code Availability}
+All source code, leakage-free evaluation pipelines, GitHub Actions workflows (M1--M9), and 300\,DPI figures are openly available under the MIT License at \url{https://github.com/natureLanguageQing/hpylori-hpgp-foundation} (Release \texttt{v1.1.0}).
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
