@@ -260,6 +260,14 @@ flowchart LR
   - `hopQI` (`ESM-2-150M`, n=48) 与 `hopQII` (`ESM-2-35M`, n=48) 在 4 大洲间的平均残基显著性谱 **Spearman ρ 分别高达 `0.677` 与 `0.622`**；
   - 在 `Asia`、`Europe`、`North_America` 不同菌株中反复独立命中的 Top 10-aa 高显著基序高度一致：**`TTINCGGSTN`**（保守 Cys-Gly-Gly 二硫键环，显著性 `2.81–3.09`）与 **`PKNITQPHNL` / `QPKNITQPHN`**（40.8%–50.1% 中央胞外主峰，显著性 `2.84–3.36`），为蛋白语言模型的跨洲胃癌风险预测提供了直接的分子结构可解释证据。
 
+### 4.11 M9 云端实测（GitHub Actions, Run `52646134851`）：PDB `6AW2` 三维晶体结构映射实锤 `3.23 Å` CEACAM1 结合口袋
+
+将 M8 的 `ESM-2-150M` `hopQI` 残基显著性谱局部比对至实验解析的 ***H. pylori* HopQ-I / 人源 CEACAM1 晶体复合物（PDB `6AW2`**, Chain B 353 aa vs Chain A 107 aa，成功映射 350/353 残基，局部序列一致性 **90.0%**，完整报告与 `fig9_m9_hopq_ceacam1_3d_mapping.png` 见 `outputs/gh_artifacts/m9/`）：
+
+- **Top-10 最高显著残基 8/10 精准命中 `< 8 Å` 人源 CEACAM1 结合口袋（4.7× 富集）**：全蛋白 Top-10 最高显著残基集中在 `B:235–244`（`KDYCPMLIAK`），其中 **8/10（`B:237–244`）距 CEACAM1 仅 `3.23–7.72 Å`**（全蛋白 `< 8 Å` 背景占比仅 `59/350 = 16.9%`），最高主峰 **`B:240 M`（显著性 `2.723`）距 CEACAM1 仅 `3.70 Å`**，**`B:243 A`（`2.262`）距 CEACAM1 仅 `3.23 Å`**；
+- **跨洲高显著二硫键环基序 `TTINCGGSTN`（`B:128–137`）距 CEACAM1 仅 `2.81 Å`**（直接氢键接触，均值 `7.19 Å`）；
+- **完整学术手稿**：已据此整合并归档全英文 IMRaD 论文初稿 [MANUSCRIPT_DRAFT.md](MANUSCRIPT_DRAFT.md)。
+
 ---
 
 ## 5. 算力与存储评估（本机 vs OpenI 启智社区）

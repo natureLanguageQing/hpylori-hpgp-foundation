@@ -8,6 +8,7 @@
 面向转化医学 AI 与微生物基因组学的开源研究与教学项目：**从 0.93 AUROC 的随机划分泡沫，到基于 `ProkBERT-mini` / `ESM-2` 靶向位点（`hopQII`/`hopQI`/`mutY`）与 8-oxoG 氧化损伤突变谱的跨大洲 OOD 泛化闭环**。
 
 - **科研全链路深度复盘（方法 → 坑点 → 现象 → 推导 → 架构进化，强烈推荐先看！）**：**[METHODOLOGY_AND_STORY.md](METHODOLOGY_AND_STORY.md)**
+- **完整学术论文初稿（IMRaD 结构，汇总 M0–M9 全部实证与 9 张 300 DPI 图）**：**[MANUSCRIPT_DRAFT.md](MANUSCRIPT_DRAFT.md)**
 - 完整手把手复现教程（零基础、支持纯 GitHub 网页免费跑 & 本地/OpenI 命令行跑）：**[TUTORIAL.md](TUTORIAL.md)**
 - 官方技术分享视频制作脚本（7 分钟逐字口播 + 分镜 + 封面方案 + 剪辑素材表）：**[VIDEO_PRODUCTION_SCRIPT.md](VIDEO_PRODUCTION_SCRIPT.md)**
 - 完整实验记录本（含 5 幕科研避坑教学主线与每一步 GitHub Actions Run 溯源）：[EXPERIMENT_LOG.md](EXPERIMENT_LOG.md)
@@ -65,17 +66,25 @@
 
 ![M8 Heterogeneous Scale & Residue Saliency](docs/figures/fig8_m8_hetero_scale_and_residue_saliency.png)
 
+### 7. 三维结构生物学零样本验证：PDB `6AW2`（HopQ–CEACAM1 晶体复合物）精准命中 `3.23 Å` 结合口袋（M9）
+
+将 M8 的 `ESM-2-150M` 残基显著性谱映射至实验解析的 ***H. pylori* HopQ-I / 人源 CEACAM1 晶体复合物（PDB `6AW2`**, 350/353 残基对齐，90.0% 序列一致性）：
+- **Top-10 最高显著残基 8/10 直落 `< 8 Å` 宿主 CEACAM1 结合口袋（4.7× 富集）**：主峰 **`B:240 M`（显著性 `2.723`）距人源 CEACAM1 仅 `3.70 Å`**，**`B:243 A`（`2.262`）仅 `3.23 Å`**；
+- **跨四大洲保守二硫键环 `TTINCGGSTN`（`B:128–137`）距 CEACAM1 仅 `2.81 Å`**（直接氢键接触）。
+
+![M9 HopQ-CEACAM1 3D Crystal Mapping](docs/figures/fig9_m9_hopq_ceacam1_3d_mapping.png)
+
 ---
 
 ## 目录结构
 
 ```text
 hpylori-hpgp-foundation/
-├── .github/workflows/               # M1–M8 全链路云端可复现 GitHub Actions
+├── .github/workflows/               # M1–M9 全链路云端可复现 GitHub Actions
 ├── configs/
 │   ├── dataset_manifest.yaml        # 已核实的 Zenodo/NCBI DOI、MD5 与标签审计
 │   └── baseline.yaml                # 模型与评测默认配置
-├── docs/figures/                    # 8 张 300 DPI 高清结果图
+├── docs/figures/                    # 9 张 300 DPI 高清结果图
 ├── data/raw/metadata/               # 轻量公开元数据表 (<430 KB，MD5 已校验)
 ├── scripts/
 │   ├── verify_and_fetch_metadata.py # HpGP Phase 1 与 NCBI PRJNA529500 对齐审计
@@ -90,6 +99,7 @@ hpylori-hpgp-foundation/
 │   ├── m6_dna_vs_protein_fm.py      # M6: DNA FM (ProkBERT) vs 蛋白 LM (ESM-2-35M) 对决
 │   ├── m7_esm2_scaling_law.py       # M7: ESM-2 8M→35M→150M 缩放定律与 6 蛋白校准集成
 │   ├── m8_hetero_scale_and_attribution.py # M8: 多态性匹配异构融合 + HopQ 残基级机制归因
+│   ├── m9_structural_ceacam1_mapping.py   # M9: PDB 6AW2 HopQ-CEACAM1 三维结构映射验证
 │   ├── download_genomes.sh          # HpGP >2 GB 全基因组安全下载脚本（默认 dry-run）
 │   └── run_openi_gpu.sh             # OpenI / GPU 节点一键全量启动脚本
 ├── src/hpgp/                        # 可复用 Python 包（schema / baselines / models / eval）
@@ -115,6 +125,7 @@ hpylori-hpgp-foundation/
    - `M6 DNA FM vs Protein LM (ESM-2) & HpRS Audit`（填入你的 M4b Run ID，约 14 分钟，出 `fig6`）
    - `M7 ESM-2 Scaling Law (8M/35M/150M) & Calibrated Ensemble`（填入你的 M4b 与 M6 Run ID，约 54 分钟，出 `fig7`）
    - `M8 Polymorphism-Matched Heterogeneous-Scale Fusion & HopQ Residue Attribution`（填入 M4b/M6/M7 Run ID，约 8 分钟，出 `fig8`）
+   - `M9 3D Structural Mapping onto HopQ-CEACAM1 Crystal Complex (PDB 6AW2)`（填入 M8 Run ID，约 1 分钟，出 `fig9`）
 4. 每次运行完成后，在页面 **Summary** 直接看表格，在底部 **Artifacts** 一键下载全部报告与 300 DPI 高清图！
 
 ### 方式 B：本机 / Linux 服务器 / OpenI 命令行逐步骤复现
