@@ -74,17 +74,26 @@
 
 ![M9 HopQ-CEACAM1 3D Crystal Mapping](docs/figures/fig9_m9_hopq_ceacam1_3d_mapping.png)
 
+### 8. 全量 1,006 株 HpGP Phase 1 全球零样本外推与 `cagA` 盲测共进化验证（M11）
+
+将纯细菌 3 蛋白模型（`hopQI` `150M` + `hopQII`/`mutY` `35M`，**零人口学、零 `cagA` 输入**）零样本外推至 **1,006 株未见过的 HpGP Phase 1 完整基因组**（17 个全球 fineSTRUCTURE 亚群，BLAST 检出率 100.0%）：
+- **独立 `cagA` 盲测共进化验证**：模型从未见过 `cagA`，却在 1,006 株全球菌株上呈单调阶梯区分 `cagA-` (中位 `0.337`) → `cagA(+)` (`0.355`) → `cagA+` (`0.417`)，**AUROC = `0.678`（$p = 1.21 \times 10^{-18}$）**；
+- **PDB `6AW2` 界面基序全球验证**：2.81 Å 氢键基序 `TTINCGGSTN` 携带株（2.1%）预测风险高达 **`0.600` vs `0.406`（$p = 2.47 \times 10^{-7}$）**，`CPMLIAK` 口袋全球保守率 **63.5%**；
+- **17 亚群全球风险图谱**：Kruskal–Wallis $H = 135.05$（$p = 2.06 \times 10^{-22}$），非致病祖先谱系 **`HpAfrica2`（0% `cagA+`）最低（`0.244`）**，同时揭示了欧美训练集基率对东亚绝对概率截距的偏移（需区域校准）。
+
+![M11 HpGP 1006 Global Risk Atlas](docs/figures/fig10_m11_hpgp1012_global_risk_atlas.png)
+
 ---
 
 ## 目录结构
 
 ```text
 hpylori-hpgp-foundation/
-├── .github/workflows/               # M1–M9 全链路云端可复现 GitHub Actions
+├── .github/workflows/               # M1–M11 全链路云端可复现 GitHub Actions
 ├── configs/
 │   ├── dataset_manifest.yaml        # 已核实的 Zenodo/NCBI DOI、MD5 与标签审计
 │   └── baseline.yaml                # 模型与评测默认配置
-├── docs/figures/                    # 9 张 300 DPI 高清结果图
+├── docs/figures/                    # 10 张 300 DPI 高清结果图
 ├── data/raw/metadata/               # 轻量公开元数据表 (<430 KB，MD5 已校验)
 ├── scripts/
 │   ├── verify_and_fetch_metadata.py # HpGP Phase 1 与 NCBI PRJNA529500 对齐审计
@@ -100,6 +109,7 @@ hpylori-hpgp-foundation/
 │   ├── m7_esm2_scaling_law.py       # M7: ESM-2 8M→35M→150M 缩放定律与 6 蛋白校准集成
 │   ├── m8_hetero_scale_and_attribution.py # M8: 多态性匹配异构融合 + HopQ 残基级机制归因
 │   ├── m9_structural_ceacam1_mapping.py   # M9: PDB 6AW2 HopQ-CEACAM1 三维结构映射验证
+│   ├── m11_hpgp1012_global_atlas.py       # M11: 全量 1,006 株 HpGP 零样本全球图谱与 cagA 盲测
 │   ├── download_genomes.sh          # HpGP >2 GB 全基因组安全下载脚本（默认 dry-run）
 │   └── run_openi_gpu.sh             # OpenI / GPU 节点一键全量启动脚本
 ├── src/hpgp/                        # 可复用 Python 包（schema / baselines / models / eval）

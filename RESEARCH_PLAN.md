@@ -268,6 +268,14 @@ flowchart LR
 - **跨洲高显著二硫键环基序 `TTINCGGSTN`（`B:128–137`）距 CEACAM1 仅 `2.81 Å`**（直接氢键接触，均值 `7.19 Å`）；
 - **完整学术手稿**：已据此整合并归档全英文 IMRaD 论文初稿 [MANUSCRIPT_DRAFT.md](MANUSCRIPT_DRAFT.md)。
 
+### 4.12 M11 云端实测（GitHub Actions, Run `52694942991`）：全量 1,006 株 HpGP Phase 1 零样本全球图谱与 `cagA` 盲测共进化验证
+
+直接通过 NCBI `datasets` CLI 在云端拉取 `PRJNA529500` 完整基因组，精确匹配 **1,006 / 1,012 株 HpGP Phase 1 完整基因组**（`hopQI`/`hopQII`/`mutY_HP0142` BLAST 检出率均 **100.0%**，与 `HP_ML` 直接 ID 重叠 = 0），使用纯细菌 3 蛋白异构模型（`hopQI` `ESM-2-150M` + `hopQII`/`mutY` `ESM-2-35M`，**零人口学、零 `cagA` 输入**）进行零样本全球外推（完整报告、逐株预测表与 `fig10` 见 `outputs/gh_artifacts/m11/`）：
+
+- **独立 `cagA` 盲测共进化验证**：在从未见过 `cagA` 序列与标签的情况下，模型在 1,006 株全球未见菌株上呈单调阶梯区分 `cagA-` (n=298, 中位 `0.337`) → `cagA(+)` (n=54, `0.355`) → `cagA+` (n=654, `0.417`)，**AUROC = `0.678`（Mann–Whitney $p = 1.21 \times 10^{-18}$）**；
+- **PDB `6AW2` 界面基序全球效应**：2.81 Å 氢键基序 `TTINCGGSTN` 携带株（2.1%）零样本风险高达 **`0.600` vs `0.406`（$p = 2.47 \times 10^{-7}$）**；3.23 Å 口袋基序 `CPMLIAK` 全球保守率 **63.5%**；
+- **17 个 fineSTRUCTURE 全球亚群分布**：Kruskal–Wallis $H = 135.05$（$p = 2.06 \times 10^{-22}$），非致病祖先谱系 **`HpAfrica2`（0% `cagA+`）得分最低（`0.244`）**；同时诚实揭示欧美临床训练集基率导致东亚绝对概率截距偏低（`hspEAsia` `0.353` vs `hspNEurope` `0.502`），证实跨大洲临床部署需结合区域概率校准与亚洲临床队列（如 `PRJNA1419121`）。
+
 ---
 
 ## 5. 算力与存储评估（本机 vs OpenI 启智社区）
