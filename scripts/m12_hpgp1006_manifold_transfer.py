@@ -44,7 +44,30 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from hpgp.baselines.virulence_tabular import build_tabular_model  # noqa: E402
 from hpgp.eval.ood_eval import evaluate_ood_predictions, format_ood_report, make_splits  # noqa: E402
-from m4a_locus_dna_fm import add_mutspec_features  # noqa: E402
+
+SUB_COLS = ["A>C", "A>G", "A>T", "C>A", "C>G", "C>T", "G>A", "G>C", "G>T", "T>A", "T>C", "T>G"]
+
+
+def add_mutspec_features(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+    out = df.copy()
+    sub_mat = out[SUB_COLS].apply(pd.to_numeric, errors="coerce").fillna(0.0)
+    total_subs = sub_mat.sum(axis=1).replace(0.0, np.nan)
+    cols = []
+    for c in SUB_COLS:
+        cname = f"mutfrac_{c.replace('>', '_to_')}"
+        out[cname] = (sub_mat[c] / total_subs).fillna(0.0)
+        cols.append(cname)
+    out["oxog_transversion_frac"] = ((sub_mat["G>T"] + sub_mat["C>A"]) / total_subs).fillna(0.0)
+    ti = sub_mat["A>G"] + sub_mat["G>A"] + sub_mat["C>T"] + sub_mat["T>C"]
+    out["ti_tv_ratio"] = (ti / (total_subs - ti).replace(0.0, np.nan)).fillna(0.0)
+    cols.extend(["oxog_transversion_frac", "ti_tv_ratio"])
+    if "Indels" in out.columns and "SNPs" in out.columns:
+        out["indel_to_snp_ratio"] = (
+            pd.to_numeric(out["Indels"], errors="coerce").fillna(0.0)
+            / pd.to_numeric(out["SNPs"], errors="coerce").replace(0.0, np.nan)
+        ).fillna(0.0)
+        cols.append("indel_to_snp_ratio")
+    return out, cols
 
 
 def _prepare_extra(df: pd.DataFrame, extra_cols: list[str]) -> np.ndarray | None:
