@@ -1,0 +1,45 @@
+name: Render Official Video Ep2 (v1.1.0 M7-M10 1080p MP4 + Covers)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render-video-ep2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ffmpeg & Noto CJK Chinese fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python TTS & imaging packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install edge-tts Pillow
+
+      - name: Render Episode 2 1080p MP4, synced SRT, and 16:9 / 9:16 covers
+        run: |
+          python scripts/render_video_ep2.py
+          cat outputs/video_ep2/render_summary_ep2.json
+          ls -lh outputs/video_ep2/
+
+      - name: Upload Episode 2 video & covers artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: benengda-official-video-ep2-v110
+          path: |
+            outputs/video_ep2/benengda_hpylori_ep2_v110_1080p.mp4
+            outputs/video_ep2/cover_ep2_16x9.png
+            outputs/video_ep2/cover_ep2_9x16.png
+            outputs/video_ep2/subtitles_ep2.srt
+            outputs/video_ep2/render_summary_ep2.json
+          retention-days: 30
