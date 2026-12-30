@@ -56,17 +56,26 @@
 
 ![M7 ESM-2 Scaling Law](docs/figures/fig7_m7_esm2_scaling_law.png)
 
+### 6. 多态性匹配异构尺度融合 & `HopQ` 残基级机制归因（M8，AUPRC `0.497`、跨洲残基相关 ρ = `0.677`）
+
+按蛋白多态性分配模型容量（`hopQI`/`vacA` 用 `150M`，`hopQII`/`mutY`/`nth` 用 `35M`，`cagA` 用 `8M`），并在 48 株跨 4 大洲样本上执行 `Gradient × Input` 残基级归因：
+- **纯细菌零人口学新高（`poly_matched_3prot_mutspec`）**：LOCO Overall **0.627** / Worst **0.601**（四大洲全 >0.60）；
+- **全模型再破 2 项纪录**：`poly_matched_6prot_demo` 创全项目最高 **AUPRC = `0.497`**（北美 **0.748**）；`ensemble_poly_matched_demo` 达 Overall **0.681** / **最低集成 ECE `0.076`** / Worst `Asia` **0.615**；
+- **残基级分子机制实锤**：`hopQI` (`150M`) 与 `hopQII` (`35M`) 跨四大洲残基显著性 Spearman 相关分别高达 **ρ = `0.677`** 与 **`0.622`**，在亚/欧/北美菌株中反复独立锁定同一保守功能基序 **`TTINCGGSTN`** 与 **`PKNITQPHNL`**。
+
+![M8 Heterogeneous Scale & Residue Saliency](docs/figures/fig8_m8_hetero_scale_and_residue_saliency.png)
+
 ---
 
 ## 目录结构
 
 ```text
 hpylori-hpgp-foundation/
-├── .github/workflows/               # M1–M7 全链路云端可复现 GitHub Actions
+├── .github/workflows/               # M1–M8 全链路云端可复现 GitHub Actions
 ├── configs/
 │   ├── dataset_manifest.yaml        # 已核实的 Zenodo/NCBI DOI、MD5 与标签审计
 │   └── baseline.yaml                # 模型与评测默认配置
-├── docs/figures/                    # 7 张 300 DPI 高清结果图
+├── docs/figures/                    # 8 张 300 DPI 高清结果图
 ├── data/raw/metadata/               # 轻量公开元数据表 (<430 KB，MD5 已校验)
 ├── scripts/
 │   ├── verify_and_fetch_metadata.py # HpGP Phase 1 与 NCBI PRJNA529500 对齐审计
@@ -80,6 +89,7 @@ hpylori-hpgp-foundation/
 │   ├── m5_sparse_locus_fusion.py    # M5: 嵌套选位点 + 稀疏机制融合 + 注意力门控网络
 │   ├── m6_dna_vs_protein_fm.py      # M6: DNA FM (ProkBERT) vs 蛋白 LM (ESM-2-35M) 对决
 │   ├── m7_esm2_scaling_law.py       # M7: ESM-2 8M→35M→150M 缩放定律与 6 蛋白校准集成
+│   ├── m8_hetero_scale_and_attribution.py # M8: 多态性匹配异构融合 + HopQ 残基级机制归因
 │   ├── download_genomes.sh          # HpGP >2 GB 全基因组安全下载脚本（默认 dry-run）
 │   └── run_openi_gpu.sh             # OpenI / GPU 节点一键全量启动脚本
 ├── src/hpgp/                        # 可复用 Python 包（schema / baselines / models / eval）
@@ -104,6 +114,7 @@ hpylori-hpgp-foundation/
    - `M5 Sparse-Locus & Attention Fusion LOCO`（填入你的 M4b Run ID，约 5 分钟，出 `fig4–fig5`）
    - `M6 DNA FM vs Protein LM (ESM-2) & HpRS Audit`（填入你的 M4b Run ID，约 14 分钟，出 `fig6`）
    - `M7 ESM-2 Scaling Law (8M/35M/150M) & Calibrated Ensemble`（填入你的 M4b 与 M6 Run ID，约 54 分钟，出 `fig7`）
+   - `M8 Polymorphism-Matched Heterogeneous-Scale Fusion & HopQ Residue Attribution`（填入 M4b/M6/M7 Run ID，约 8 分钟，出 `fig8`）
 4. 每次运行完成后，在页面 **Summary** 直接看表格，在底部 **Artifacts** 一键下载全部报告与 300 DPI 高清图！
 
 ### 方式 B：本机 / Linux 服务器 / OpenI 命令行逐步骤复现

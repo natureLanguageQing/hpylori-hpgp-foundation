@@ -248,6 +248,18 @@ flowchart LR
   - `ensemble_35m_6prot_demo`：Overall **`0.669`** `[0.628, 0.712]`、AUPRC `0.466`、**ECE `0.079`**（极佳概率校准）、**Macro `0.696`**、**Worst `0.641`**（`Asia` 0.763 / `North_America` 0.713 / `Europe` 0.666 / `Latin_America` 0.641）；
   - `ensemble_hybrid_35m_150m_prok`：Overall **`0.663`**、**创全项目最高 AUPRC = `0.491`**、ECE `0.101`、Macro `0.686`、Worst `0.609`（`Asia` AUROC **`0.808`** / AUPRC **`0.697`** / F1 **`0.571`**）。
 
+### 4.10 M8 云端实测（GitHub Actions, Run `52642244429`）：多态性匹配异构融合再创 AUPRC `0.497`，残基归因跨四大洲锁定 `TTINCGGSTN` / `PKNITQPHNL`
+
+基于 M7 发现，按蛋白进化多态性分配模型容量（`hopQI`/`vacAs1m1` → `150M`；`hopQII`/`mutY`/`nth` → `35M`；`cagA` → `8M`），并在 48 株跨四大洲均衡样本上执行 `Gradient × Input` 残基级归因（7 分 38 秒，完整报告与 `fig8_m8_hetero_scale_and_residue_saliency.png` 见 `outputs/gh_artifacts/m8/`）：
+
+- **异构尺度融合再破 3 项全项目纪录**：
+  - **纯细菌零人口学新高（`poly_matched_3prot_mutspec`, `logreg_l2`）**：LOCO Overall **`0.627`** `[0.581, 0.681]`、Worst **`0.601`**（四大洲全 >0.60）；`rf` 达 Macro **`0.664`** / Worst **`0.613`** / AUPRC **`0.457`**；
+  - **全项目最高 AUPRC（`poly_matched_6prot_demo`, `logreg_l2`）**：**AUPRC = `0.497`**、Overall **`0.677`**（北美 **`0.748`**，较均一 `150M` `0.614` 提升 **+0.063**）；
+  - **全项目最低集成 ECE（`ensemble_poly_matched_demo`, `LR+RF+HGB`）**：Overall **`0.681`** `[0.637, 0.725]`、**ECE `0.076`**、AUPRC `0.482`、Worst `Asia` **`0.615`**（北美 `0.737` / 欧洲 `0.684` / 拉美 `0.634`）。
+- **HopQ 残基级机制归因（实锤跨大洲结构不变性）**：
+  - `hopQI` (`ESM-2-150M`, n=48) 与 `hopQII` (`ESM-2-35M`, n=48) 在 4 大洲间的平均残基显著性谱 **Spearman ρ 分别高达 `0.677` 与 `0.622`**；
+  - 在 `Asia`、`Europe`、`North_America` 不同菌株中反复独立命中的 Top 10-aa 高显著基序高度一致：**`TTINCGGSTN`**（保守 Cys-Gly-Gly 二硫键环，显著性 `2.81–3.09`）与 **`PKNITQPHNL` / `QPKNITQPHN`**（40.8%–50.1% 中央胞外主峰，显著性 `2.84–3.36`），为蛋白语言模型的跨洲胃癌风险预测提供了直接的分子结构可解释证据。
+
 ---
 
 ## 5. 算力与存储评估（本机 vs OpenI 启智社区）

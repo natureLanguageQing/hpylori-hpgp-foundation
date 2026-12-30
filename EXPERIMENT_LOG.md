@@ -17,7 +17,7 @@
 
 ---
 
-## 实验总账（M0 – M7）
+## 实验总账（M0 – M8）
 
 | 阶段 | 日期 | 执行环境 | GitHub Actions Run / Commit | 队列与样本量 | 核心结果 | 方法学启示 |
 |---|---|---|---|---|---|---|
@@ -30,6 +30,7 @@
 | **M5** | 2026-12-29 | GitHub Actions (`ubuntu-latest`) | [Run 52546023712](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52546023712) | 复用 M4b 553 株逐位点 `ProkBERT-mini` 嵌入（5 分 29 秒） | **全项目最高纪录 & 无泄漏复现**：① 严格折内嵌套 Inner-LOCO 在 **4/4 个大洲折全部自动选出 `hopQII` 第 1**；② 纯细菌 `hopq_axis_fm_mutspec` 突破 **LOCO 0.603 / Macro 0.653 / Worst 0.582**（四大洲全 >0.58，较 530 维最差域 **+0.332**）；③ 联合年龄/性别 `hopq_axis_fm_mutspec_demo` (`logreg_l2`) 达 **LOCO 0.682 [0.642, 0.727] / AUPRC 0.483**（北美 0.698 / 欧洲 0.695 / 亚洲 0.660）；④ `hopq_muty_fm_mutspec_demo` (`hgb`) 创最高 **Macro 0.685 & 最差大洲 0.615**（四大洲全部 >0.615，较 530 维最差域 **+0.365**）；⑤ `AttentionLocusFusionNet` 升至 **0.589**（注意力前 2 位正是 `nth_HP0585` 与 `mutY_HP0142`） | **完美科研闭环**：从 0.468 OOD 坍塌 → 机制聚焦（HopQ–CEACAM + 8-oxoG MutY）→ 跨 4 大洲全部稳定突破 0.615–0.698 |
 | **M6** | 2026-12-29 | GitHub Actions (`ubuntu-latest`) | [Run 52549080760](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52549080760) | 全量 553 株 × 6 核心位点：**DNA FM (`ProkBERT-mini`) vs 蛋白 LM (`ESM-2-35M`)** + `PRJNA1419121` 审计 | **假设 6/6 全胜验证**：翻译为氨基酸剥离同义突变谱系漂移后，**`ESM-2-35M` 在全部 6/6 基因上全面击败 `ProkBERT-mini`**（`vacAs1m1` +0.098、`cagA` +0.079、`nth` +0.045、`hopQI` +0.034、`mutY` +0.027、`hopQII` +0.008）；纯 3 蛋白 `esm2_hopq_only` 达 **LOCO 0.626 / AUPRC 0.453 / Macro 0.659**；**`esm2_mutspec_demo` 创全项目新高峰：Overall 0.681 / AUPRC 0.486 / Macro 0.702 / Worst 0.637**（四大洲全 >0.637，较 530 维最差域 **+0.387**）；`hybrid_dna_prot_mutspec_demo` (`rf`) **Macro 达 0.712（ECE 0.085）**；另核实 `PRJNA1419121` 含 60 株中国 Correa 癌前病变（NAG 20 / AG 20 / IM 20） | **最硬核的生物计算洞见**：细菌基因组跨大洲泛化的本质障碍是**同义密码子谱系漂移**；蛋白语言模型（ESM-2）天然对同义漂移不变，单靠 3 个蛋白即超越 530 维全基因组特征 +0.158 |
 | **M7** | 2026-12-30 | GitHub Actions (`ubuntu-latest`) | [Run 52564806819](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52564806819) | 全量 553 株 × 6 核心蛋白：**`ESM-2` 缩放定律 (`8M → 35M → 150M`)** + 6 蛋白校准软投票集成 | **发现小样本 OOD 倒 U 型缩放定律 & 连破 3 项纪录**：① 单基因 **`hopQI` 在 `150M` 创全项目单基因新高 `0.630 [0.581, 0.678]`（AUPRC `0.471`）**，高多态表面黏附素受益于更大模型，而保守修复酶 `mutY`/`nth` 在 `35M` 见顶、`150M` 回落；② 多蛋白融合 **`35M` 为明显 OOD 甜蜜点**：`esm235m_6prot_mutspec_demo` (`logreg_l2`) 创全项目最高 **Worst Continent = `0.663`（四大洲全 ≥ 0.663，较 530 维 +0.413！）**，而 `150M` 因 640 维在 `n≈400` 训练折过拟合谱系细节回落至 `0.614`；③ 校准软投票集成 `ensemble_35m_6prot_demo` 达 **ECE `0.079` / Macro `0.696` / Worst `0.641`**，`ensemble_hybrid_35m_150m_prok` 创全项目最高 **AUPRC = `0.491`**（亚洲 AUROC **`0.808`** / AUPRC **`0.697`**） | **小样本跨大洲 OOD 并非参数越大越好**：高多态毒力蛋白吃 `150M` 容量，多基因 OOD 泛化则由 **`ESM-2-35M` + 校准集成**取得最优偏差–方差平衡 |
+| **M8** | 2026-12-30 | GitHub Actions (`ubuntu-latest`) | [Run 52642244429](https://github.com/natureLanguageQing/hpylori-hpgp-foundation/actions/runs/52642244429) | 全量 553 株多态性匹配异构融合 + 48 株跨 4 大洲 `hopQI`/`hopQII` 残基级归因 | **异构尺度融合再破 3 项纪录 + 残基级机制实锤**：① 纯细菌零人口学 `poly_matched_3prot_mutspec` 创 **Overall `0.627` / Worst `0.601`**（四大洲全 >0.60，`rf` 达 Macro `0.664` / AUPRC `0.457`）；② `poly_matched_6prot_demo` 创全项目最高 **AUPRC = `0.497`**（Overall `0.677`、北美 `0.748`），校准集成 `ensemble_poly_matched_demo` 达 **Overall `0.681` / 最低集成 ECE `0.076` / Worst `0.615`**；③ **`hopQI` (`150M`) 与 `hopQII` (`35M`) 跨四大洲残基显著性 Spearman 相关分别高达 ρ = `0.677` 与 `0.622`**，在亚/欧/北美菌株中反复独立锁定同一保守功能基序 **`TTINCGGSTN`**（二硫键环）与 **`PKNITQPHNL`**（40.8% 中央主峰） | **首次打通“模型尺度规律 → 异构架构 → 残基级分子机制”全闭环**：证明蛋白语言模型跨大洲预测真正读懂的是保守功能基序，而非系统发育捷径 |
 
 ---
 
@@ -55,3 +56,4 @@
 5. `outputs/gh_artifacts/m5/figures/fig5_attention_locus_weights.png`：**《注意力网络自动学会了看哪些基因？》**——16 个基因的平均注意力权重排名（`nth_HP0585` 与 `mutY_HP0142` 居前二）。
 6. `docs/figures/fig6_m6_dna_vs_protein_fm.png`：**《DNA FM vs 蛋白语言模型 ESM-2 终极对决》**——剥离同义突变漂移后，Macro AUROC 首次突破 **0.702–0.712**、最差大洲升至 **0.637**。
 7. `docs/figures/fig7_m7_esm2_scaling_law.png`：**《ESM-2 8M → 35M → 150M 跨大洲缩放定律与 6 蛋白校准集成》**——揭示 `hopQI` 单基因 `150M` 达 **0.630** 与多蛋白 `35M` 倒 U 型甜蜜点（最差大洲 **0.663**、混合集成 AUPRC **0.491**）。
+8. `docs/figures/fig8_m8_hetero_scale_and_residue_saliency.png`：**《多态性匹配异构融合 & HopQ 跨四大洲残基级机制归因》**——AUPRC 刷新至 **0.497**、集成 ECE 低至 **0.076**，跨洲残基显著性相关 ρ = **0.677**，精准锁定 `TTINCGGSTN` 与 `PKNITQPHNL` 功能基序。
