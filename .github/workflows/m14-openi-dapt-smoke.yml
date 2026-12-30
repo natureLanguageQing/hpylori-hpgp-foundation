@@ -1,0 +1,28 @@
+name: M14 OpenI GPU DAPT Pipeline Smoke Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  m14-dapt-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies (torch-cpu + transformers + peft)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install "transformers>=4.44,<5" peft numpy
+
+      - name: Run M14 DAPT end-to-end smoke test (MLM LoRA train -> merge -> reload)
+        run: |
+          python scripts/m14_openi_hpgp_dapt.py --stage smoke --out-dir outputs/m14_smoke
+          cat outputs/m14_smoke/smoke_run/dapt_metrics.json
