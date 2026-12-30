@@ -1,0 +1,81 @@
+name: M12 HpGP-1006 Unsupervised & Semi-Supervised Manifold Transfer LOCO
+
+on:
+  workflow_dispatch:
+    inputs:
+      m4b_run_id:
+        description: "M4b GitHub Actions run ID"
+        required: false
+        default: "52536939784"
+        type: string
+      m6_run_id:
+        description: "M6 GitHub Actions run ID"
+        required: false
+        default: "52549080760"
+        type: string
+      m7_run_id:
+        description: "M7 GitHub Actions run ID"
+        required: false
+        default: "52564806819"
+        type: string
+      m11_run_id:
+        description: "M11 GitHub Actions run ID (HpGP-1006 embeddings)"
+        required: false
+        default: "52694942991"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  m12-hpgp1006-transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[gbdt,dev]" matplotlib scipy
+
+      - name: Download M4b, M6, M7 & M11 cached embedding artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p data/interim/m4b_artifact data/interim/m6_artifact data/interim/m7_artifact data/interim/m11_artifact
+          gh run download "${{ inputs.m4b_run_id || '52536939784' }}" -n m4b-perlocus-554-report -D data/interim/m4b_artifact
+          gh run download "${{ inputs.m6_run_id || '52549080760' }}" -n m6-dna-vs-protein-report -D data/interim/m6_artifact
+          gh run download "${{ inputs.m7_run_id || '52564806819' }}" -n m7-esm2-scaling-report -D data/interim/m7_artifact
+          gh run download "${{ inputs.m11_run_id || '52694942991' }}" -n m11-hpgp1012-global-atlas-report -D data/interim/m11_artifact
+
+      - name: Prepare HpGP & HP_ML tabular metadata
+        run: |
+          python scripts/verify_and_fetch_metadata.py
+          python scripts/fetch_external_bundles.py
+          python scripts/prepare_external_cohorts.py
+
+      - name: Run M12 HpGP-1006 unsupervised & semi-supervised manifold transfer benchmark
+        run: |
+          python scripts/m12_hpgp1006_manifold_transfer.py \
+            --m4b-npz data/interim/m4b_artifact/perlocus_embeddings_554.npz \
+            --m6-npz data/interim/m6_artifact/m6_esm2_ntv2_embeddings_553.npz \
+            --m7-npz data/interim/m7_artifact/m7_esm8_esm150_embeddings_553.npz \
+            --m11-npz data/interim/m11_artifact/hpgp1012_core3_esm2_embeddings.npz \
+            --n-bootstrap 300
+          cat outputs/m12_hpgp1006_transfer/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload M12 report, summary JSON, and fig11
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m12-hpgp1006-transfer-report
+          path: outputs/m12_hpgp1006_transfer/
+          retention-days: 30
