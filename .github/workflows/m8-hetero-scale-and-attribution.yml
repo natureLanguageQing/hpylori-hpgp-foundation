@@ -1,0 +1,85 @@
+name: M8 Polymorphism-Matched Heterogeneous-Scale Fusion & HopQ Residue Attribution
+
+on:
+  workflow_dispatch:
+    inputs:
+      m4b_run_id:
+        description: "M4b GitHub Actions run ID (ProkBERT-mini embeddings)"
+        required: false
+        default: "52536939784"
+        type: string
+      m6_run_id:
+        description: "M6 GitHub Actions run ID (ESM-2-35M embeddings)"
+        required: false
+        default: "52549080760"
+        type: string
+      m7_run_id:
+        description: "M7 GitHub Actions run ID (ESM-2-8M & 150M embeddings)"
+        required: false
+        default: "52564806819"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  m8-hetero-attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system bioinformatics tools (blastn + NCBI datasets CLI)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ncbi-blast+
+          curl -sSL https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets -o /tmp/datasets
+          chmod +x /tmp/datasets
+          sudo mv /tmp/datasets /usr/local/bin/datasets
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies (torch-cpu + transformers + matplotlib + gbdt)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[gbdt,dev]"
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install "transformers>=4.44,<5" einops
+
+      - name: Download M4b, M6 & M7 cached embedding artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p data/interim/m4b_artifact data/interim/m6_artifact data/interim/m7_artifact
+          gh run download "${{ inputs.m4b_run_id || '52536939784' }}" -n m4b-perlocus-554-report -D data/interim/m4b_artifact
+          gh run download "${{ inputs.m6_run_id || '52549080760' }}" -n m6-dna-vs-protein-report -D data/interim/m6_artifact
+          gh run download "${{ inputs.m7_run_id || '52564806819' }}" -n m7-esm2-scaling-report -D data/interim/m7_artifact
+
+      - name: Prepare HP_ML tabular cohort
+        run: |
+          python scripts/verify_and_fetch_metadata.py
+          python scripts/fetch_external_bundles.py
+          python scripts/prepare_external_cohorts.py
+
+      - name: Run M8 heterogeneous-scale fusion & HopQ residue attribution
+        run: |
+          python scripts/m8_hetero_scale_and_attribution.py \
+            --m4b-npz data/interim/m4b_artifact/perlocus_embeddings_554.npz \
+            --m6-npz data/interim/m6_artifact/m6_esm2_ntv2_embeddings_553.npz \
+            --m7-npz data/interim/m7_artifact/m7_esm8_esm150_embeddings_553.npz \
+            --n-bootstrap 300 \
+            --attr-per-continent 12
+          cat outputs/m8_hetero_attribution/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload M8 report, summary JSON, and 300 DPI figure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m8-hetero-attribution-report
+          path: outputs/m8_hetero_attribution/
+          retention-days: 30
