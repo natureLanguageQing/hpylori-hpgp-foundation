@@ -1,0 +1,60 @@
+name: M9 3D Structural Mapping onto HopQ-CEACAM1 Crystal Complex (PDB 6AW2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      m8_run_id:
+        description: "M8 GitHub Actions run ID (HopQ residue saliency summary)"
+        required: false
+        default: "52642244429"
+        type: string
+      pdb_id:
+        description: "RCSB PDB ID of HopQ-CEACAM1 complex"
+        required: false
+        default: "6AW2"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  m9-structural-mapping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" matplotlib scipy
+
+      - name: Download M8 attribution artifact & prepare vir_genes.fasta
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p data/interim/m8_artifact
+          gh run download "${{ inputs.m8_run_id || '52642244429' }}" -n m8-hetero-attribution-report -D data/interim/m8_artifact
+          python scripts/fetch_external_bundles.py
+
+      - name: Run M9 3D HopQ-CEACAM1 structural mapping
+        run: |
+          python scripts/m9_structural_ceacam1_mapping.py \
+            --m8-summary data/interim/m8_artifact/summary.json \
+            --pdb-id "${{ inputs.pdb_id || '6AW2' }}"
+          cat outputs/m9_structural_mapping/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload M9 structural report, summary JSON, and 300 DPI 3D figure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m9-structural-mapping-report
+          path: outputs/m9_structural_mapping/
+          retention-days: 30
