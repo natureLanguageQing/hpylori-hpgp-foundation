@@ -2,7 +2,7 @@
 
 > **Affiliation**: 贝能达医养康研究院 (Benengda Institute of Medicine, Health & Wellness Research)  
 > **Code & Reproducibility**: https://github.com/natureLanguageQing/hpylori-hpgp-foundation (MIT License; all experiments M0–M9 reproducible via GitHub Actions)  
-> **Status**: Working Manuscript Draft (`v1.2.0`, M0–M11 complete)
+> **Status**: Final Preprint Draft (`v1.3.0`, M0–M13 complete)
 
 ---
 
@@ -89,6 +89,10 @@ Here, we execute a 10-stage (M0–M9), fully reproducible, cloud-verified invest
   - **Global PDB `6AW2` interface motif effect**: `TTINCGGSTN` carriers (2.1% global prevalence) carry elevated risk (**`0.600` vs `0.406`**, $p = 2.47 \times 10^{-7}$); `CPMLIAK` conserved in 63.5%;
   - **17-subpopulation atlas**: Kruskal–Wallis $H = 135.05$ ($p = 2.06 \times 10^{-22}$), ranking ancestral non-oncogenic `HpAfrica2` lowest (`0.244`), while revealing Western base-rate intercept shift on `hspEAsia` (`0.353`) that motivates within-region recalibration.
 
+### 3.6 Unsupervised HpGP-1006 Manifold Residualization & LOSO Clade Stress Testing (M12–M13)
+- Using the 1,006 unlabeled HpGP Phase 1 genomes as an unsupervised global reference manifold to subtract nearest-subpopulation centroids (stripping residual non-synonymous lineage drift, Figure 11) set all-time records: **Overall LOCO = `0.690` `[0.648, 0.734]`**, **AUPRC = `0.509`**, and pure-bacterial (zero demographics) **`0.647`** (AUPRC `0.469`, all 4 continents $\ge 0.628$).
+- Under the stricter **Leave-One-Superpopulation-Out (`LOSO`)** evolutionary clade stress test (holding out entire unseen bacterial superpopulations, Figure 12), the 3-protein residual model maintained **LOSO = `0.687` `[0.638, 0.736]`** (AUPRC `0.501`, Worst `hpAfrica1` `0.590`; pure-bacterial `0.627`), while fold-internal 3-fold Platt calibration reduced **LOCO ECE to `0.047`** (`0.009` pure-bacterial).
+
 ---
 
 ## 4. Discussion & Limitations
@@ -111,3 +115,5 @@ Here, we execute a 10-stage (M0–M9), fully reproducible, cloud-verified invest
 8. `fig8_m8_hetero_scale_and_residue_saliency.png` — Polymorphism-matched fusion (AUPRC 0.497) & cross-continent HopQ residue saliency ($\rho = 0.677$).
 9. `fig9_m9_hopq_ceacam1_3d_mapping.png` — 3D mapping onto PDB `6AW2` HopQ–CEACAM1 complex (`B:237–244` at 3.23–7.72 Å; `TTINCGGSTN` at 2.81 Å).
 10. `fig10_m11_hpgp1012_global_risk_atlas.png` — Zero-shot global risk atlas & `cagA`-blind validation on 1,006 complete HpGP Phase 1 genomes (`AUROC = 0.678`, $p = 1.21 \times 10^{-18}$).
+11. `fig11_m12_hpgp1006_manifold_transfer.png` — Unsupervised HpGP-1006 global manifold & subpopulation residualization (`Overall = 0.690`, `AUPRC = 0.509`, `Pure = 0.647`).
+12. `fig12_m13_6prot_hpgp_residual_and_loso.png` — 3P vs 6P HpGP residualization, fold-internal Platt calibration (`ECE = 0.047 / 0.009`), and LOSO clade stress test (`0.687`).
