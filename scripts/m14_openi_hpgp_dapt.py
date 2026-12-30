@@ -32,6 +32,10 @@ from pathlib import Path
 
 import numpy as np
 import torch
+try:
+    import torch_npu  # noqa: F401  # Huawei Ascend 910B NPU support
+except ImportError:
+    torch_npu = None
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoModelForMaskedLM, AutoTokenizer, DataCollatorForLanguageModeling, get_cosine_schedule_with_warmup
 
@@ -163,7 +167,7 @@ class ProteinLineDataset(Dataset):
 def eval_mlm_perplexity(model, loader: DataLoader, device: torch.device, amp_dtype, max_batches: int = 100) -> float:
     model.eval()
     losses = []
-    use_amp = device.type == "cuda"
+    use_amp = device.type in ("cuda", "npu")
     for bi, batch in enumerate(loader):
         if bi >= max_batches:
             break
@@ -199,9 +203,18 @@ def run_dapt_pretraining(
     np.random.seed(seed)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    amp_dtype = torch.bfloat16 if (device.type == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
-    print(f"[DAPT] Device={device} | AMP={amp_dtype if device.type == 'cuda' else 'fp32'} | Model={model_id}")
+    if hasattr(torch, "npu") and torch.npu.is_available():
+        device = torch.device("npu:0")
+        torch.npu.set_device(device)
+        amp_dtype = torch.bfloat16
+    elif torch.cuda.is_available():
+        device = torch.device("cuda")
+        amp_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    else:
+        device = torch.device("cpu")
+        amp_dtype = torch.float32
+    use_amp = device.type in ("cuda", "npu")
+    print(f"[DAPT] Device={device} | AMP={amp_dtype if use_amp else 'fp32'} | Model={model_id}")
 
     tok = AutoTokenizer.from_pretrained(model_id)
     model = AutoModelForMaskedLM.from_pretrained(model_id)
@@ -259,7 +272,7 @@ def run_dapt_pretraining(
     for ep in range(epochs):
         for bi, batch in enumerate(dl_tr):
             batch = {k: v.to(device) for k, v in batch.items() if k in ("input_ids", "attention_mask", "labels")}
-            with torch.amp.autocast(device_type=device.type, dtype=amp_dtype, enabled=(device.type == "cuda")):
+            with torch.amp.autocast(device_type=device.type, dtype=amp_dtype, enabled=use_amp):
                 out = model(**batch)
                 loss = out.loss / grad_accum
 
