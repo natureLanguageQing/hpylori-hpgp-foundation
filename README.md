@@ -83,17 +83,26 @@
 
 ![M11 HpGP 1006 Global Risk Atlas](docs/figures/fig10_m11_hpgp1012_global_risk_atlas.png)
 
+### 9. 无标签 HpGP-1006 全球参考流形与亚群去残差反向迁移（M12，连破 3 项历史纪录！）
+
+利用 M11 提取的 **1,006 株无标签 HpGP 全球基因组**作为零泄漏参考流形（无监督匹配最近 fineSTRUCTURE 亚群中心并减去亚群均值，进一步剥离**非同义谱系漂移**）：
+- **全模型历史新高（`hpgp_subpop_res10_full`, `logreg_l2`）**：Overall LOCO **`0.690`** `[0.648, 0.734]`、**全项目首次突破 0.50 的 AUPRC = `0.509`**、Macro **`0.688`**、Worst **`0.606`**；
+- **纯细菌零人口学历史新高（`hpgp_subpop_res10_pure`, `logreg_l2`）**：Overall **`0.647`** `[0.603, 0.696]`（+0.020）、AUPRC **`0.469`**（+0.041）、**Worst `Asia` = `0.628`（零年龄/性别下四大洲全部 ≥ 0.628！）**；
+- **无监督白化流形集成新高（`hpgp_global_whiten_full`）**：Ensemble Overall **`0.686`**（AUPRC `0.495`，ECE `0.108`），显著优于噪声伪标签自训练（`0.671`）。
+
+![M12 HpGP-1006 Unsupervised Manifold Transfer](docs/figures/fig11_m12_hpgp1006_manifold_transfer.png)
+
 ---
 
 ## 目录结构
 
 ```text
 hpylori-hpgp-foundation/
-├── .github/workflows/               # M1–M11 全链路云端可复现 GitHub Actions
+├── .github/workflows/               # M1–M12 全链路云端可复现 GitHub Actions
 ├── configs/
 │   ├── dataset_manifest.yaml        # 已核实的 Zenodo/NCBI DOI、MD5 与标签审计
 │   └── baseline.yaml                # 模型与评测默认配置
-├── docs/figures/                    # 10 张 300 DPI 高清结果图
+├── docs/figures/                    # 11 张 300 DPI 高清结果图
 ├── data/raw/metadata/               # 轻量公开元数据表 (<430 KB，MD5 已校验)
 ├── scripts/
 │   ├── verify_and_fetch_metadata.py # HpGP Phase 1 与 NCBI PRJNA529500 对齐审计
@@ -110,6 +119,7 @@ hpylori-hpgp-foundation/
 │   ├── m8_hetero_scale_and_attribution.py # M8: 多态性匹配异构融合 + HopQ 残基级机制归因
 │   ├── m9_structural_ceacam1_mapping.py   # M9: PDB 6AW2 HopQ-CEACAM1 三维结构映射验证
 │   ├── m11_hpgp1012_global_atlas.py       # M11: 全量 1,006 株 HpGP 零样本全球图谱与 cagA 盲测
+│   ├── m12_hpgp1006_manifold_transfer.py  # M12: HpGP-1006 无监督参考流形与亚群去残差 LOCO 迁移
 │   ├── download_genomes.sh          # HpGP >2 GB 全基因组安全下载脚本（默认 dry-run）
 │   └── run_openi_gpu.sh             # OpenI / GPU 节点一键全量启动脚本
 ├── src/hpgp/                        # 可复用 Python 包（schema / baselines / models / eval）
